@@ -1,0 +1,32 @@
+{
+  "Name": "Info Clock",
+  "Author": "Alex Godinez",
+  "Version": "1.0.0",
+  "Description": "Muestra hora",
+  "Icon": "assets/icons/clock",
+  "Category":"Info Clock",
+  "Actions": [
+    {
+      "Name": "Mostrar Texto",
+      "UUID": "com.ags.info_clock",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"]
+    }
+  ],
+  "OS": [
+    { "Platform": "windows" },
+    { "Platform": "mac" },
+    { "Platform": "linux" }
+  ],
+  "CodePaths": {
+    "x86_64-pc-windows-msvc": "info_clock-pc-windows-msvc.exe",
+    "x86_64-apple-darwin": "info_clock-apple-darwin",
+    "aarch64-apple-darwin": "info_clock-aarch64-apple-darwin",
+    "x86_64-unknown-linux-gnu": "info_clock-x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu": "info_clock-aarch64-unknown-linux-gnu"
+  },
+  "CodePathWin": "info_clock-x86_64-pc-windows-msvc.exe",
+  "CodePathMac": "info_clock-x86_64-apple-darwin",
+  "CodePathLin": "info_clock-x86_64-unknown-linux-gnu"
+}

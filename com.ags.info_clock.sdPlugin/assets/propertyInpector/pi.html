@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Configuración de Texto</title>
+</head>
+<body>
+    <div class="sdpi-item">
+        <div class="sdpi-item-label">Ingresa Texto</div>
+        <input class="sdpi-item-value" id="textoInput" type="text" oninput="enviarAlPlugin()">
+    </div>
+
+    <script>
+        var websocket = null;
+        var pluginUUID = null;
+
+        // Función que OpenAction llama automáticamente al conectar [11]
+        function connectElgatoStreamDeckSocket(inPort, inUUID, inRegisterEvent, inInfo, inActionInfo) {
+            pluginUUID = inUUID;
+            websocket = new WebSocket('ws://localhost:' + inPort);
+
+            websocket.onopen = function() {
+                var json = { event: inRegisterEvent, uuid: inUUID };
+                websocket.send(JSON.stringify(json));
+            };
+        }
+
+        function enviarAlPlugin() {
+            const valor = document.getElementById('textoInput').value;
+            const payload = {
+                event: "sendToPlugin",
+                action: "com.ags.info_clock",
+                context: pluginUUID,
+                payload: { "mi_texto": valor }
+            };
+            websocket.send(JSON.stringify(payload));
+        }
+    </script>
+</body>
+</html>

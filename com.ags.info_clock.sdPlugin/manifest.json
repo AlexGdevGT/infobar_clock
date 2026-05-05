@@ -2,14 +2,15 @@
   "Name": "Info Clock",
   "Author": "Alex Godinez",
   "Version": "1.0.0",
-  "Description": "Muestra hora",
+  "Description": "Muestra el Reloj",
   "Icon": "assets/icons/clock",
   "Category":"Info Clock",
   "Actions": [
     {
-      "Name": "Mostrar Texto",
+      "Name": "Mostrar Reloj",
       "UUID": "com.ags.info_clock",
       "Icon": "assets/icons/clock",
+      "PropertyInspectorPath": "assets/propertyInspector/pi.html",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"]
     }

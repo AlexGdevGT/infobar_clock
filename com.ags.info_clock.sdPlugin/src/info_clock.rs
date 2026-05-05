@@ -5,7 +5,7 @@ use imageproc::drawing::draw_text_mut;
 use ab_glyph::{FontRef, PxScale};
 use std::io::Cursor;
 use base64::{Engine as _, engine::general_purpose};
-use chrono::Local;
+use chrono::{Datelike, Local};
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
@@ -24,31 +24,42 @@ fn generate_clock_image() -> Result<String, String> {
     }
 
     // Load font
-    let font_data = include_bytes!("../assets/fonts/Roboto-Regular.ttf");
+    //let font_data = include_bytes!("../assets/fonts/Roboto-Regular.ttf");
+    let font_data = include_bytes!("../assets/fonts/RobotoCondensed-Bold.ttf");
     let font = FontRef::try_from_slice(font_data).map_err(|e| e.to_string())?;
 
     // Get current time and date
     let now = Local::now();
+    
     let time_str = now.format("%H:%M").to_string();
-    let day_str = now.format("%A").to_string().to_uppercase();
-    let day_display: String = day_str.chars().take(3).collect();
-    let date_str = now.format("%m/%d").to_string();
+    //let day_str = now.format("%A").to_string().to_uppercase();
+    //let day_str = now.format("%A").to_string().to_lowercase();
+    let day_str = match now.weekday() {
+        chrono::Weekday::Mon => "lunes",
+        chrono::Weekday::Tue => "martes",
+        chrono::Weekday::Wed => "miércoles",
+        chrono::Weekday::Thu => "jueves",
+        chrono::Weekday::Fri => "viernes",
+        chrono::Weekday::Sat => "sábado",
+        chrono::Weekday::Sun => "domingo",
+    };
+    let date_str = now.format("%m/%d/%Y").to_string();
 
     let text_color = Rgba([255, 255, 255, 255]);
 
     // Draw time (left side, vertically centered, larger font)
-    let time_scale = PxScale { x: 44.0, y: 44.0 };
-    draw_text_mut(&mut image, text_color, 15, 8, time_scale, &font, &time_str);
-
-    // Draw date (right side, top)
-    let date_scale = PxScale { x: 24.0, y: 24.0 };
-    draw_text_mut(&mut image, text_color, 160, 5, date_scale, &font, &date_str);
+    let time_scale = PxScale::from(37_f32 * 1.333_f32);
+    draw_text_mut(&mut image, text_color, 39, 2, time_scale, &font, &time_str);
 
     // Draw day of week (right side, below date)
-    let day_scale = PxScale { x: 24.0, y: 24.0 };
+    let day_scale = PxScale::from(16_f32 * 1.333);
     let text_color_day = Rgba([246, 211, 35, 255]);
     // Safely take up to 6 characters (avoids UTF-8 byte boundary panics)
-    draw_text_mut(&mut image, text_color_day, 160, 30, day_scale, &font, &day_display);
+    draw_text_mut(&mut image, text_color_day, 145, 6, day_scale, &font, &day_str);
+
+    // Draw date (right side, top)
+    let date_scale = PxScale::from(16_f32 * 1.333);
+    draw_text_mut(&mut image, text_color, 145, 23, date_scale, &font, &date_str);
 
     // Encode to PNG
     let mut buffer = Cursor::new(Vec::new());

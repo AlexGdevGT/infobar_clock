@@ -72,7 +72,7 @@ fn generate_clock_image() -> Result<String, String> {
 
 #[async_trait]
 impl Action for InfoClockAction {
-    const UUID: ActionUuid = "com.ags.info_clock";
+    const UUID: ActionUuid = "com.ags.info_clock.clock1";
     type Settings = InfoClockSettings;
 
     async fn will_appear(

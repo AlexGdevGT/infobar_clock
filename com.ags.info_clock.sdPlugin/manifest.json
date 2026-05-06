@@ -1,18 +1,50 @@
 {
   "Name": "Info Clock",
   "Author": "Alex Godinez",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Description": "Muestra el Reloj",
   "Icon": "assets/icons/clock",
   "Category":"Info Clock",
   "Actions": [
     {
       "Name": "Mostrar Reloj",
-      "UUID": "com.ags.info_clock",
+      "UUID": "com.ags.info_clock.clock1",
       "Icon": "assets/icons/clock",
-      "PropertyInspectorPath": "assets/propertyInspector/pi.html",
       "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"]
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 16 blue",
+      "UUID": "com.ags.info_clock.lyt16_blue",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 16 brown",
+      "UUID": "com.ags.info_clock.lyt16_brown",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 16 green",
+      "UUID": "com.ags.info_clock.lyt16_green",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 16 white",
+      "UUID": "com.ags.info_clock.lyt16_white",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
     }
   ],
   "OS": [

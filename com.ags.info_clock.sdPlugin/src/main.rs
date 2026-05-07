@@ -4,6 +4,13 @@ mod lyt16;
 mod lyt16_brown;
 mod lyt16_green;
 mod lyt16_white;
+mod lyt05;
+mod lyt05_night;
+mod lyt05_beach;
+mod lyt05_autumn;
+mod lyt07;
+mod lyt07_yellow;
+mod lyt07_black;
 use openaction::*;
 
 struct GlobalEventHandler;
@@ -44,6 +51,11 @@ async fn main() -> OpenActionResult<()> {
 	register_action(lyt16_brown::Lyt16BrownAction).await;
 	register_action(lyt16_green::Lyt16GreenAction).await;
 	register_action(lyt16_white::Lyt16WhiteAction).await;
+	register_action(lyt05_night::Lyt05NightAction).await;
+	register_action(lyt05_beach::Lyt05BeachAction).await;
+	register_action(lyt05_autumn::Lyt05AutumnAction).await;
+	register_action(lyt07_yellow::Lyt07YellowAction).await;
+	register_action(lyt07_black::Lyt07BlackAction).await;
 
 	run(std::env::args().collect()).await
 }

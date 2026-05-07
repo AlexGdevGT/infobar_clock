@@ -11,7 +11,7 @@ pub const THEME_GREEN: i8 = 3;
 pub const THEME_WHITE: i8 = 4;
 
 pub fn generate_clock_image(tema: i8) -> Result<String, String> {
-    let mut image = RgbaImage::new(232, 50);
+    let mut image = RgbaImage::new(248, 58);
 
     let mut fondo = Rgba([255, 255, 255, 255]);
     let mut text_color = Rgba([184, 192, 255, 255]);

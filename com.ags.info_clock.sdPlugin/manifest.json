@@ -1,7 +1,7 @@
 {
   "Name": "Info Clock",
   "Author": "Alex Godinez",
-  "Version": "1.0.1",
+  "Version": "1.0.2",
   "Description": "Muestra el Reloj",
   "Icon": "assets/icons/clock",
   "Category":"Info Clock",
@@ -41,6 +41,46 @@
     {
       "Name": "Layout 16 white",
       "UUID": "com.ags.info_clock.lyt16_white",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 05 night",
+      "UUID": "com.ags.info_clock.lyt05_night",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 05 beach",
+      "UUID": "com.ags.info_clock.lyt05_beach",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 05 autumn",
+      "UUID": "com.ags.info_clock.lyt05_autumn",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 07 yellow",
+      "UUID": "com.ags.info_clock.lyt07_yellow",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 07 black",
+      "UUID": "com.ags.info_clock.lyt07_black",
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],

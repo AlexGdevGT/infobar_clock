@@ -1,8 +1,20 @@
 # CHANGELOG
 
+## [1.0.3] - 2026-05-09
+
+### Added
+
+- Clocks with layout 1 like streamdeck software
+- `utils.rs` for common functions
+
+### Fixed
+
+- Format date in `info_clock.rs`
+
+
 ## [1.0.2] - 2026-05-06
 
-## Added
+### Added
 
 - Clocks with layout 5,7 like streamdeck software
 

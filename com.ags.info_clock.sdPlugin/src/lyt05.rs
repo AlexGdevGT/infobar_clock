@@ -43,7 +43,7 @@ pub fn generate_clock_image(tema: i8) -> Result<String, String> {
     draw_text_mut(&mut image, text_color, 11, 1, time_scale, &font, &time_str);
 
     let ampm_scale = PxScale::from(25_f32 * 1.333_f32);
-    draw_text_mut(&mut image, text_color, 120, 18, ampm_scale, &font, &ampm_str);
+    draw_text_mut(&mut image, text_color, 120, 15, ampm_scale, &font, &ampm_str);
 
     // Encode to PNG
     let mut buffer = Cursor::new(Vec::new());

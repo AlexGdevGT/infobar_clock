@@ -3,7 +3,9 @@ use imageproc::drawing::draw_text_mut;
 use ab_glyph::{FontRef, PxScale};
 use std::io::Cursor;
 use base64::{Engine as _, engine::general_purpose};
-use chrono::{Datelike, Local};
+use chrono::{Local};
+
+use crate::utils::get_dayname;
 
 pub const THEME_YELLOW: i8 = 51;
 pub const THEME_BLACK: i8 = 52;
@@ -47,7 +49,7 @@ pub fn generate_clock_image(tema: i8) -> Result<String, String> {
     
     let time_str = now.format("%I:%M").to_string();
     let ampm_str: String = now.format("%p").to_string();
-    let day_str = match now.weekday() {
+    /*let day_str = match now.weekday() {
         chrono::Weekday::Mon => "lunes",
         chrono::Weekday::Tue => "martes",
         chrono::Weekday::Wed => "miércoles",
@@ -55,7 +57,8 @@ pub fn generate_clock_image(tema: i8) -> Result<String, String> {
         chrono::Weekday::Fri => "viernes",
         chrono::Weekday::Sat => "sábado",
         chrono::Weekday::Sun => "domingo",
-    };
+    };*/
+    let day_str = get_dayname();
     let date_str = now.format("%m/%d/%Y").to_string();
 
     // Draw time 
@@ -66,10 +69,10 @@ pub fn generate_clock_image(tema: i8) -> Result<String, String> {
     draw_text_mut(&mut image, accent_color, 216, 13, ampm_scale, &font0, &ampm_str);
 
     let day_scale = PxScale::from(15_f32 * 1.333_f32);
-    draw_text_mut(&mut image, subtext_color, 8, 7, day_scale, &font0, &day_str);
+    draw_text_mut(&mut image, subtext_color, 10, 7, day_scale, &font0, &day_str);
 
     let date_scale = PxScale::from(15_f32 * 1.333_f32);
-    draw_text_mut(&mut image, subtext_color, 8, 24, date_scale, &font0, &date_str);
+    draw_text_mut(&mut image, subtext_color, 10, 24, date_scale, &font0, &date_str);
 
     // Encode to PNG
     let mut buffer = Cursor::new(Vec::new());

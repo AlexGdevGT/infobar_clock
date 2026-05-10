@@ -1,7 +1,7 @@
 {
   "Name": "Info Clock",
   "Author": "Alex Godinez",
-  "Version": "1.0.2",
+  "Version": "1.0.3",
   "Description": "Muestra el Reloj",
   "Icon": "assets/icons/clock",
   "Category":"Info Clock",
@@ -15,32 +15,24 @@
       "SupportedInMultiActions": false
     },
     {
-      "Name": "Layout 16 blue",
-      "UUID": "com.ags.info_clock.lyt16_blue",
+      "Name": "Layout 01 red",
+      "UUID": "com.ags.info_clock.lyt01_red",
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
       "SupportedInMultiActions": false
     },
     {
-      "Name": "Layout 16 brown",
-      "UUID": "com.ags.info_clock.lyt16_brown",
+      "Name": "Layout 01 black",
+      "UUID": "com.ags.info_clock.lyt01_black",
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
       "SupportedInMultiActions": false
     },
     {
-      "Name": "Layout 16 green",
-      "UUID": "com.ags.info_clock.lyt16_green",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 16 white",
-      "UUID": "com.ags.info_clock.lyt16_white",
+      "Name": "Layout 01 white",
+      "UUID": "com.ags.info_clock.lyt01_white",
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
@@ -81,6 +73,38 @@
     {
       "Name": "Layout 07 black",
       "UUID": "com.ags.info_clock.lyt07_black",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 16 blue",
+      "UUID": "com.ags.info_clock.lyt16_blue",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 16 brown",
+      "UUID": "com.ags.info_clock.lyt16_brown",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 16 green",
+      "UUID": "com.ags.info_clock.lyt16_green",
+      "Icon": "assets/icons/clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Layout 16 white",
+      "UUID": "com.ags.info_clock.lyt16_white",
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],

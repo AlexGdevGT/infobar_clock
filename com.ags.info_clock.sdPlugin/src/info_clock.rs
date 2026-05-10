@@ -5,7 +5,9 @@ use imageproc::drawing::draw_text_mut;
 use ab_glyph::{FontRef, PxScale};
 use std::io::Cursor;
 use base64::{Engine as _, engine::general_purpose};
-use chrono::{Datelike, Local};
+use chrono::{Local};
+
+use crate::utils::get_dayname;
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
@@ -32,18 +34,8 @@ fn generate_clock_image() -> Result<String, String> {
     let now = Local::now();
     
     let time_str = now.format("%H:%M").to_string();
-    //let day_str = now.format("%A").to_string().to_uppercase();
-    //let day_str = now.format("%A").to_string().to_lowercase();
-    let day_str = match now.weekday() {
-        chrono::Weekday::Mon => "lunes",
-        chrono::Weekday::Tue => "martes",
-        chrono::Weekday::Wed => "miércoles",
-        chrono::Weekday::Thu => "jueves",
-        chrono::Weekday::Fri => "viernes",
-        chrono::Weekday::Sat => "sábado",
-        chrono::Weekday::Sun => "domingo",
-    };
-    let date_str = now.format("%m/%d/%Y").to_string();
+    let day_str = get_dayname();
+    let date_str = now.format("%d/%m/%Y").to_string();
 
     let text_color = Rgba([255, 255, 255, 255]);
 

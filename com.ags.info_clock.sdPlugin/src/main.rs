@@ -51,7 +51,7 @@ async fn main() -> OpenActionResult<()> {
 	}
 
 	global_events::set_global_event_handler(&GlobalEventHandler);
-	register_action(info_clock::InfoClockAction).await;
+	register_action(info_clock::InfoClockAction::new()).await;
 	register_action(lyt16_blue::Lyt16BlueAction).await;
 	register_action(lyt16_brown::Lyt16BrownAction).await;
 	register_action(lyt16_green::Lyt16GreenAction).await;

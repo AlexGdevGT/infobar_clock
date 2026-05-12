@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [1.0.5] - 2026-05-11
+
+### Fixed
+
+- Funcionality change date format, now refresh when format changed
+
 ## [1.0.4] - 2026-05-10
 
 ### Added

@@ -1,7 +1,7 @@
 {
   "Name": "Info Clock",
   "Author": "Alex Godinez",
-  "Version": "1.0.3",
+  "Version": "1.0.5",
   "Description": "Muestra el Reloj",
   "Icon": "assets/icons/clock",
   "Category":"Info Clock",
@@ -12,17 +12,17 @@
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "assets/propertyInspector/pi.html"
     },
     {
       "Name": "Layout 01 red",
       "UUID": "com.ags.info_clock.lyt01_red",
       "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
+			"States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
       "SupportedInMultiActions": false,
-      "Tooltip": "Layout 1",
-      "PropertyInspectorPath": "assets/propertyInspector/pi.html"
+      "Tooltip": "Layout 1"
     },
     {
       "Name": "Layout 01 black",

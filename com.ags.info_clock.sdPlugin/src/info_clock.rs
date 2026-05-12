@@ -7,7 +7,7 @@ use std::io::Cursor;
 use base64::{Engine as _, engine::general_purpose};
 use chrono::{Local};
 use std::sync::Arc;
-use tokio::sync::Mutex;
+use tokio::sync::watch;
 
 use crate::utils::get_dayname;
 
@@ -29,13 +29,14 @@ pub enum FormatoHora {
 }
 
 pub struct InfoClockAction {
-    formato: Arc<Mutex<FormatoHora>>,
+    formato_tx: Arc<watch::Sender<FormatoHora>>,
 }
 
 impl InfoClockAction {
     pub fn new() -> Self {
+        let (tx, _) = watch::channel(FormatoHora::default());
         Self {
-            formato: Arc::new(Mutex::new(FormatoHora::default())),
+            formato_tx: Arc::new(tx),
         }
     }
 }
@@ -80,16 +81,15 @@ fn generate_clock_image(formato: &FormatoHora) -> Result<String, String> {
     // Si es AM/PM, dibujar la etiqueta AM o PM debajo de la hora
     if let Some(label) = ampm_label {
         let ampm_scale = PxScale::from(13_f32 * 1.333_f32);
-        draw_text_mut(&mut image, text_color, 4, 44, ampm_scale, &font, &label);
+        draw_text_mut(&mut image, text_color, 12, 18, ampm_scale, &font, &label);
     }
 
-    // Draw day of week (right side, top)
+    // Draw day of week 
     let day_scale = PxScale::from(16_f32 * 1.333);
     let text_color_day = Rgba([246, 211, 35, 255]);
-    // Safely take up to 6 characters (avoids UTF-8 byte boundary panics)
     draw_text_mut(&mut image, text_color_day, 145, 6, day_scale, &font, &day_str);
 
-    // Draw date (right side, top)
+    // Draw date 
     let date_scale = PxScale::from(16_f32 * 1.333);
     draw_text_mut(&mut image, text_color, 145, 23, date_scale, &font, &date_str);
 
@@ -114,20 +114,17 @@ impl Action for InfoClockAction {
     ) -> OpenActionResult<()> {
         log::info!("info_clock started");
 
-        let instance_id = instance.instance_id.clone();
-        // Inicializar con el formato guardado en settings
-        *self.formato.lock().await = _settings.formato_hora.clone();
-        // Clonar el Arc para moverlo al spawn
-        let formato_arc = Arc::clone(&self.formato);
+        // Inicializar con el formato guardado
+        let _ = self.formato_tx.send(_settings.formato_hora.clone());
+        // Crear un receiver para este loop
+        let mut formato_rx = self.formato_tx.subscribe();
         
         let instance_id = instance.instance_id.clone();
-        // Clonar el formato inicial desde los settings guardados
-        let formato_inicial = _settings.formato_hora.clone();
 
         tokio::spawn(async move {
             // Leer el formato actual desde los settings vivos del instance
             loop {
-                let formato = formato_arc.lock().await.clone();
+                let formato = formato_rx.borrow().clone();
 
                 match generate_clock_image(&formato) {
                     Ok(b64_image) => {
@@ -143,7 +140,17 @@ impl Action for InfoClockAction {
                     Err(e) => log::error!("Failed to generate clock image: {}", e),
                 }
                 
-                tokio::time::sleep(std::time::Duration::from_secs(10)).await;
+                // Esperar lo que ocurra primero: cambio de formato O 10 segundos
+                tokio::select! {
+                    _ = formato_rx.changed() => {
+                        log::info!("Formato cambiado, actualizando imagen...");
+                        // continúa el loop inmediatamente
+                    }
+                    _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
+                        // continúa el loop por el tick normal
+                        log::info!(">>> select! despertó por timeout");
+                    }
+                }
             }
         });
 
@@ -157,11 +164,8 @@ impl Action for InfoClockAction {
         _settings: &Self::Settings,
         payload: &serde_json::Value,
     ) -> OpenActionResult<()> {
-        // Leer los settings actuales y actualizar solo los campos recibidos
-        /*let mut settings = instance
-            .get_settings()
-            .await
-            .unwrap_or_default();*/
+        log::info!(">>> send_to_plugin recibido: {:?}", payload);
+        
         // Clonar los settings que ya vienen como parámetro
         let mut new_settings = _settings.clone();
 
@@ -174,10 +178,12 @@ impl Action for InfoClockAction {
                 "ampm" => FormatoHora::AmPm,
                 _ => FormatoHora::Veinticuatro,
             };
+            log::info!(">>> formato parseado: {}", fmt);
         }
 
-        // Actualizar el Arc para que el loop lo lea en la próxima vuelta
-        *self.formato.lock().await = new_settings.formato_hora.clone();
+        // Notifica al loop inmediatamente
+        let send_result = self.formato_tx.send(new_settings.formato_hora.clone());
+        log::info!(">>> watch send result: {:?}", send_result);
 
         // Persistir los settings actualizados para que el loop los lea
         instance.set_settings(&new_settings).await?;

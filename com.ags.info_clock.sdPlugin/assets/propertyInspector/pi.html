@@ -28,9 +28,13 @@
     <script>
         var websocket = null;
         var pluginUUID = null;
+        var actionContext = null;
 
         function connectElgatoStreamDeckSocket(inPort, inUUID, inRegisterEvent, inInfo, inActionInfo) {
             pluginUUID = inUUID;
+            var actionInfo = JSON.parse(inActionInfo);
+            actionContext = actionInfo.context;
+
             console.log("connectElgato inicio " + pluginUUID);
             websocket = new WebSocket('ws://localhost:' + inPort);
             
@@ -40,7 +44,7 @@
                 console.log("connectElgato iniciando conexion " + pluginUUID);
 
                 // Cargar settings guardados al conectar
-                if (inActionInfo) {
+                if (actionInfo.payload && actionInfo.payload.settings) { // inActionInfo
                     var actionInfo = JSON.parse(inActionInfo);
                     var settings = actionInfo.payload && actionInfo.payload.settings;
                     if (settings) {
@@ -63,9 +67,9 @@
             const formatoSeleccionado = document.querySelector('input[name="formato_hora"]:checked').value;
 
             const payload = {
-                event: "setSettings",
-                action: "com.ags.info_clock",
-                context: pluginUUID,
+                event: "sendToPlugin",
+                action: "com.ags.info_clock.clock1",
+                context: actionContext,
                 payload: {
                     "mi_texto": valor,
                     "formato_hora": formatoSeleccionado

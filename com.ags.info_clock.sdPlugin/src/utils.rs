@@ -2,6 +2,17 @@ use chrono::{Datelike, Local};
 use ab_glyph::{FontRef, PxScale};
 use imageproc::drawing::draw_text_mut;
 use image::{ImageBuffer, Rgba};
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Clone, PartialEq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum FormatoHora {
+    #[default]
+    #[serde(rename = "24h")]
+    Veinticuatro,
+    #[serde(rename = "ampm")]
+    AmPm,
+}
 
 /**
  * Obtiene el día de la semana en español

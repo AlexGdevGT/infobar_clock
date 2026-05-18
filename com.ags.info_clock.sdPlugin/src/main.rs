@@ -16,6 +16,7 @@ mod lyt01;
 mod lyt01_red;
 mod lyt01_black;
 mod lyt01_white;
+mod lyt01_orbi_outline;
 use openaction::*;
 
 struct GlobalEventHandler;
@@ -64,6 +65,6 @@ async fn main() -> OpenActionResult<()> {
 	register_action(lyt01_red::Lyt01RedAction).await;
 	register_action(lyt01_black::Lyt01BlackAction).await;
 	register_action(lyt01_white::Lyt01WhiteAction).await;
-
+	register_action(lyt01_orbi_outline::Lyt01OrbiOutlineAction::new()).await;
 	run(std::env::args().collect()).await
 }

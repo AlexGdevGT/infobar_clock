@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::lyt01;
 use crate::lyt01::generate_clock_image;
+use crate::utils::FormatoHora;
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
@@ -26,7 +27,7 @@ impl Action for Lyt01RedAction {
         let instance_id = instance.instance_id.clone();
         tokio::spawn(async move {
             loop {
-                match generate_clock_image(lyt01::THEME_RED) {
+                match generate_clock_image(lyt01::THEME_RED, &FormatoHora::AmPm) {
                     Ok(b64_image) => {
                         if let Some(inst) = openaction::get_instance(instance_id.clone()).await {
                             if let Err(e) = inst.set_image(Some(b64_image), None).await {

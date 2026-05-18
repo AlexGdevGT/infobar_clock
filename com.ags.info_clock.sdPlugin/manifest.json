@@ -16,6 +16,16 @@
       "PropertyInspectorPath": "assets/propertyInspector/pi.html"
     },
     {
+      "Name": "Orbi Outline",
+      "UUID": "com.ags.info_clock.lyt01_orbi_outline",
+      "Icon": "assets/icons/clock",
+			"States": [{ "Image": "actionDefaultImage" }],
+			"Controllers": ["Infobar"],
+      "SupportedInMultiActions": false,
+      "Tooltip": "Orbi outline",
+      "PropertyInspectorPath": "assets/propertyInspector/orbi_outline.html"
+    },
+    {
       "Name": "Layout 01 red",
       "UUID": "com.ags.info_clock.lyt01_red",
       "Icon": "assets/icons/clock",

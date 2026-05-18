@@ -10,22 +10,13 @@ use std::sync::Arc;
 use tokio::sync::watch;
 
 use crate::utils::get_dayname;
+use crate::utils::FormatoHora;
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
 pub struct InfoClockSettings {
     pub mi_texto: String,
     pub formato_hora: FormatoHora,
-}
-
-#[derive(Serialize, Deserialize, Clone, PartialEq, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum FormatoHora {
-    #[default]
-    #[serde(rename = "24h")]
-    Veinticuatro,
-    #[serde(rename = "ampm")]
-    AmPm,
 }
 
 pub struct InfoClockAction {

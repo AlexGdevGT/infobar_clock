@@ -6,12 +6,14 @@ use base64::{Engine as _, engine::general_purpose};
 use chrono::{Local};
 
 use crate::utils::draw_text_with_outline;
+use crate::utils::FormatoHora;
+
 
 pub const THEME_RED: i8 = 11;
 pub const THEME_BLACK: i8 = 12;
 pub const THEME_WHITE: i8 = 13;
 
-pub fn generate_clock_image(tema: i8) -> Result<String, String> {
+pub fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String> {
     let mut image = RgbaImage::new(248, 58);
     let mut fondo = Rgba([255, 255, 255, 255]);
     let mut text_color = Rgba([251, 219, 0, 255]);
@@ -37,15 +39,27 @@ pub fn generate_clock_image(tema: i8) -> Result<String, String> {
     // Get current time and date
     let now = Local::now();
     
-    let time_str = now.format("%I:%M").to_string();
-    let ampm_str: String = now.format("%p").to_string();
+    //let time_str = now.format("%I:%M").to_string();
+    //let ampm_str: String = now.format("%p").to_string();
+    // Formatear hora según el setting recibido desde pi.html
+    let (time_str, ampm_str) = match formato {
+        FormatoHora::AmPm => {
+            let hour12 = now.format("%I:%M").to_string();
+            let ampm = now.format("%p").to_string();
+            (hour12, Some(ampm))
+        }
+        FormatoHora::Veinticuatro => {
+            (now.format("%H:%M").to_string(), None)
+        }
+    };
 
     // Draw time 
     let time_scale = PxScale::from(44_f32 * 1.333_f32);
     draw_text_with_outline(&mut image, &time_str, 20, 0, time_scale, &font0, fondo, text_color, 2);
 
     let ampm_scale = PxScale::from(15_f32 * 1.333_f32);
-    draw_text_mut(&mut image, text_color, 200, 18, ampm_scale, &font0, &ampm_str);
+    let ampm_text = ampm_str.as_deref().unwrap_or("");
+    draw_text_mut(&mut image, text_color, 200, 18, ampm_scale, &font0, ampm_text);
 
     let rect = Rect::at(230, 10).of_size(4, 4);
     draw_hollow_rect_mut(&mut image, rect, text_color);

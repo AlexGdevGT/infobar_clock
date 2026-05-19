@@ -31,7 +31,7 @@ impl Action for Lyt01BlackAction {
         
         tokio::spawn(async move {
             loop {
-                match generate_clock_image(lyt01::THEME_BLACK, &FormatoHora::AmPm) {
+                match generate_clock_image(lyt01::THEME_GREEN, &FormatoHora::AmPm) {
                     Ok(b64_image) => {
                         if let Some(inst) = openaction::get_instance(instance_id.clone()).await {
                             if let Err(e) = inst.set_image(Some(b64_image), None).await {

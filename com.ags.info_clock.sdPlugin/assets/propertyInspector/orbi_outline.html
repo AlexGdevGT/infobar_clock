@@ -32,10 +32,6 @@
 	</style>
 </head>
 <body>
-    <div class="sdpi-item">
-        <div class="sdpi-item-label">Ingresa Texto</div>
-        <input class="sdpi-item-value" id="textoInput" type="text" oninput="enviarAlPlugin()">
-    </div>
 
     <div class="sdpi-item" type="radio">
         <div class="sdpi-item-label">Formato hora</div>
@@ -58,14 +54,28 @@
 			<div class="sdpi-item-child">
 				<input id="red" type="radio" class="img-radio" name="estilo" value="red" checked onchange="enviarAlPlugin()">
 				<label for="red">
-					<img src="../images/orbiout_red.png" width="192" height="41">
+					<img src="../images/orbi_red_black.svg" width="50" height="50">
 				</label>
 			</div>
 
 			<div class="sdpi-item-child">
+				<input id="green" type="radio" class="img-radio" name="estilo" value="green" onchange="enviarAlPlugin()">
+				<label for="green">
+					<img src="../images/orbi_green_black.svg" width="50" height="50">
+				</label>
+			</div>
+
+            <div class="sdpi-item-child">
+				<input id="white" type="radio" class="img-radio" name="estilo" value="white" onchange="enviarAlPlugin()">
+				<label for="white">
+					<img src="../images/orbi_white_black.svg" width="50" height="50">
+				</label>
+			</div>
+
+            <div class="sdpi-item-child">
 				<input id="black" type="radio" class="img-radio" name="estilo" value="black" onchange="enviarAlPlugin()">
 				<label for="black">
-					<img src="../images/orbiout_black.png" width="192" height="41">
+					<img src="../images/orbi_black_white.svg" width="50" height="50">
 				</label>
 			</div>
 
@@ -82,26 +92,26 @@
             var actionInfo = JSON.parse(inActionInfo);
             actionContext = actionInfo.context;
 
-            console.log("connectElgato inicio " + pluginUUID);
+            console.log("> connectElgato inicio " + pluginUUID);
             websocket = new WebSocket('ws://localhost:' + inPort);
-            
             websocket.onopen = function() {
                 var json = { event: inRegisterEvent, uuid: inUUID };
                 websocket.send(JSON.stringify(json));
                 console.log("connectElgato iniciando conexion " + pluginUUID);
-
+                if (actionInfo === undefined) {
+                    actionInfo = JSON.parse(inActionInfo);
+                } 
                 // Cargar settings guardados al conectar
                 if (actionInfo.payload && actionInfo.payload.settings) { // inActionInfo
                     var actionInfo = JSON.parse(inActionInfo);
                     var settings = actionInfo.payload && actionInfo.payload.settings;
                     if (settings) {
-                        if (settings.mi_texto) {
-                            document.getElementById('textoInput').value = settings.mi_texto;
-                        }
+                        console.log("formato_hora guardado: " + settings.formato_hora);
                         if (settings.formato_hora) {
                             var radio = document.querySelector('input[name="formato_hora"][value="' + settings.formato_hora + '"]');
                             if (radio) radio.checked = true;
                         }
+                        console.log("estilo guardado: " + settings.estilo);
                         if (settings.estilo) {
                             var radio = document.querySelector('input[name="estilo"][value="' + settings.estilo + '"]');
                             if (radio) radio.checked = true;
@@ -114,7 +124,6 @@
         function enviarAlPlugin() {
             if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
 
-            const valor = document.getElementById('textoInput').value;
             const formatoSeleccionado = document.querySelector('input[name="formato_hora"]:checked').value;
 			const estiloSeleccionado = document.querySelector('input[name="estilo"]:checked').value;
 
@@ -123,7 +132,6 @@
                 action: "com.ags.info_clock.lyt01_orbi_outline",
                 context: actionContext,
                 payload: {
-                    "mi_texto": valor,
                     "formato_hora": formatoSeleccionado,
                     "estilo": estiloSeleccionado
                 }

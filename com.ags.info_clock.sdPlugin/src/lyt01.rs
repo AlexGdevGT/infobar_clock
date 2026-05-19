@@ -10,8 +10,9 @@ use crate::utils::FormatoHora;
 
 
 pub const THEME_RED: i8 = 11;
-pub const THEME_BLACK: i8 = 12;
+pub const THEME_GREEN: i8 = 12;
 pub const THEME_WHITE: i8 = 13;
+pub const THEME_BLACK: i8 = 14;
 
 pub fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String> {
     let mut image = RgbaImage::new(248, 58);
@@ -20,13 +21,16 @@ pub fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, St
     if tema==THEME_RED {
         fondo = Rgba([255, 60, 78, 255]);
         text_color = Rgba([0, 0, 0, 255]);
-    } else if tema==THEME_BLACK {
+    } else if tema==THEME_GREEN {
         fondo = Rgba([0, 0, 0, 255]);
         text_color = Rgba([1, 255, 42, 255]);
     } else if tema==THEME_WHITE {
         fondo = Rgba([255, 255, 255, 255]);
         text_color = Rgba([0, 0, 0, 255]);
-    } 
+    } else if tema==THEME_BLACK {
+        fondo = Rgba([0, 0, 0, 255]);
+        text_color = Rgba([255, 255, 255, 255]);
+    }
     // Fill background
     for pixel in image.pixels_mut() {
         *pixel = fondo;
@@ -77,3 +81,12 @@ pub fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, St
     Ok(format!("data:image/png;base64,{}", b64))
 }
 
+pub fn convert_style_to_theme(estilo: &str) -> i8 {
+    match estilo {
+        "green" => THEME_GREEN,
+        "red" => THEME_RED,
+        "white" => THEME_WHITE,
+        "black" => THEME_BLACK,
+        _ => THEME_GREEN, // default to green
+    }
+}

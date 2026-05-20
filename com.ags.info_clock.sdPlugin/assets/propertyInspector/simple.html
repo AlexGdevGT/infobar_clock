@@ -6,10 +6,6 @@
     <link rel="stylesheet" href="sdpi.css" />
 </head>
 <body>
-    <div class="sdpi-item">
-        <div class="sdpi-item-label">Ingresa Texto</div>
-        <input class="sdpi-item-value" id="textoInput" type="text" oninput="enviarAlPlugin()">
-    </div>
 
     <div class="sdpi-item" type="radio">
         <div class="sdpi-item-label">Formato hora</div>
@@ -48,9 +44,7 @@
                     var actionInfo = JSON.parse(inActionInfo);
                     var settings = actionInfo.payload && actionInfo.payload.settings;
                     if (settings) {
-                        if (settings.mi_texto) {
-                            document.getElementById('textoInput').value = settings.mi_texto;
-                        }
+                        
                         if (settings.formato_hora) {
                             var radio = document.querySelector('input[name="formato_hora"][value="' + settings.formato_hora + '"]');
                             if (radio) radio.checked = true;
@@ -63,7 +57,6 @@
         function enviarAlPlugin() {
             if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
 
-            const valor = document.getElementById('textoInput').value;
             const formatoSeleccionado = document.querySelector('input[name="formato_hora"]:checked').value;
 
             const payload = {
@@ -71,7 +64,6 @@
                 action: "com.ags.info_clock.clock1",
                 context: actionContext,
                 payload: {
-                    "mi_texto": valor,
                     "formato_hora": formatoSeleccionado
                 }
             };

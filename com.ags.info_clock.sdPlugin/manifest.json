@@ -1,19 +1,19 @@
 {
   "Name": "Info Clock",
   "Author": "Alex Godinez",
-  "Version": "1.0.5",
-  "Description": "Muestra el Reloj",
+  "Version": "1.0.6",
+  "Description": "Muestra la hora en el infobar de Stream Deck con diferentes diseños personalizables.",
   "Icon": "assets/icons/clock",
   "Category":"Info Clock",
   "Actions": [
     {
-      "Name": "Mostrar Reloj",
+      "Name": "Simple",
       "UUID": "com.ags.info_clock.clock1",
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
       "SupportedInMultiActions": false,
-      "PropertyInspectorPath": "assets/propertyInspector/pi.html"
+      "PropertyInspectorPath": "assets/propertyInspector/simple.html"
     },
     {
       "Name": "Orbi Outline",
@@ -25,102 +25,35 @@
       "Tooltip": "Orbi outline",
       "PropertyInspectorPath": "assets/propertyInspector/orbi_outline.html"
     },
-    {
-      "Name": "Layout 01 red",
-      "UUID": "com.ags.info_clock.lyt01_red",
+		{
+      "Name": "Landscapes",
+      "UUID": "com.ags.info_clock.lyt05_landscapes",
       "Icon": "assets/icons/clock",
 			"States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
       "SupportedInMultiActions": false,
-      "Tooltip": "Layout 1"
+      "Tooltip": "Clock with Landscapes",
+      "PropertyInspectorPath": "assets/propertyInspector/landscapes.html"
     },
-    {
-      "Name": "Layout 01 black",
-      "UUID": "com.ags.info_clock.lyt01_black",
+		{
+      "Name": "Plex Mono",
+      "UUID": "com.ags.info_clock.lyt07_plex_mono",
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
+      "SupportedInMultiActions": false,
+			"Tooltip": "Clock Plex Mono",
+      "PropertyInspectorPath": "assets/propertyInspector/plex_mono.html"
     },
     {
-      "Name": "Layout 01 white",
-      "UUID": "com.ags.info_clock.lyt01_white",
+      "Name": "Vintage",
+      "UUID": "com.ags.info_clock.lyt16_vintage",
       "Icon": "assets/icons/clock",
       "States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 05 night",
-      "UUID": "com.ags.info_clock.lyt05_night",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 05 beach",
-      "UUID": "com.ags.info_clock.lyt05_beach",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 05 autumn",
-      "UUID": "com.ags.info_clock.lyt05_autumn",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 07 yellow",
-      "UUID": "com.ags.info_clock.lyt07_yellow",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 07 black",
-      "UUID": "com.ags.info_clock.lyt07_black",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 16 blue",
-      "UUID": "com.ags.info_clock.lyt16_blue",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 16 brown",
-      "UUID": "com.ags.info_clock.lyt16_brown",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 16 green",
-      "UUID": "com.ags.info_clock.lyt16_green",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
-    },
-    {
-      "Name": "Layout 16 white",
-      "UUID": "com.ags.info_clock.lyt16_white",
-      "Icon": "assets/icons/clock",
-      "States": [{ "Image": "actionDefaultImage" }],
-			"Controllers": ["Infobar"],
-      "SupportedInMultiActions": false
+      "SupportedInMultiActions": false,
+			"Tooltip": "Clock Vintage",
+      "PropertyInspectorPath": "assets/propertyInspector/vintage.html"
     }
   ],
   "OS": [

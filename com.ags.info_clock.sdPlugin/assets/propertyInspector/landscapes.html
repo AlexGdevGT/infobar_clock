@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Landscapes</title>
+    <link rel="stylesheet" href="sdpi.css" />
+</head>
+<body>
+
+    <div class="sdpi-item" type="radio">
+        <div class="sdpi-item-label">Formato hora</div>
+        <div class="sdpi-item-value">
+            <div class="sdpi-item-child">
+                <input id="formato24" type="radio" name="formato_hora" value="24h" checked onchange="enviarAlPlugin()">
+                <label for="formato24"><span></span>24 horas</label>
+            </div>
+            <div class="sdpi-item-child">
+                <input id="formatoAMPM" type="radio" name="formato_hora" value="ampm" onchange="enviarAlPlugin()">
+                <label for="formatoAMPM"><span></span>AM/PM</label>
+            </div>
+        </div>
+    </div>
+
+	<div class="sdpi-item" type="radio">
+		<div class="sdpi-item-label">Estilo</div>
+		<div class="sdpi-item-value">
+
+			<div class="sdpi-item-child">
+				<input id="autumn" type="radio" name="estilo" value="autumn" checked onchange="enviarAlPlugin()">
+				<label for="autumn"><span></span>Autumn</label>
+			</div>
+
+			<div class="sdpi-item-child">
+				<input id="beach" type="radio" name="estilo" value="beach" onchange="enviarAlPlugin()">
+				<label for="beach"><span></span>Beach</label>
+			</div>
+
+            <div class="sdpi-item-child">
+				<input id="night" type="radio" name="estilo" value="night" onchange="enviarAlPlugin()">
+				<label for="night"><span></span>Night</label>
+			</div>
+
+			<div class="sdpi-item-child">
+				<input id="nature1" type="radio" name="estilo" value="nature1" onchange="enviarAlPlugin()">
+				<label for="nature1"><span></span>Nature 1</label>
+			</div>
+
+			<div class="sdpi-item-child">
+				<input id="nature2" type="radio" name="estilo" value="nature2" onchange="enviarAlPlugin()">
+				<label for="nature2"><span></span>Nature 2</label>
+			</div>
+
+		</div>
+	</div>
+
+    <script>
+        var websocket = null;
+        var pluginUUID = null;
+        var actionContext = null;
+
+        function connectElgatoStreamDeckSocket(inPort, inUUID, inRegisterEvent, inInfo, inActionInfo) {
+            pluginUUID = inUUID;
+            var actionInfo = JSON.parse(inActionInfo);
+            actionContext = actionInfo.context;
+
+            console.log("> connectElgato inicio " + pluginUUID);
+            websocket = new WebSocket('ws://localhost:' + inPort);
+            websocket.onopen = function() {
+                var json = { event: inRegisterEvent, uuid: inUUID };
+                websocket.send(JSON.stringify(json));
+                console.log("connectElgato iniciando conexion " + pluginUUID);
+                if (actionInfo === undefined) {
+                    actionInfo = JSON.parse(inActionInfo);
+                } 
+                // Cargar settings guardados al conectar
+                if (actionInfo.payload && actionInfo.payload.settings) { // inActionInfo
+                    var actionInfo = JSON.parse(inActionInfo);
+                    var settings = actionInfo.payload && actionInfo.payload.settings;
+                    if (settings) {
+                        console.log("formato_hora guardado: " + settings.formato_hora);
+                        if (settings.formato_hora) {
+                            var radio = document.querySelector('input[name="formato_hora"][value="' + settings.formato_hora + '"]');
+                            if (radio) radio.checked = true;
+                        }
+                        console.log("estilo guardado: " + settings.estilo);
+                        if (settings.estilo) {
+                            var radio = document.querySelector('input[name="estilo"][value="' + settings.estilo + '"]');
+                            if (radio) radio.checked = true;
+                        }
+                    }
+                }
+            };
+        }
+
+        function enviarAlPlugin() {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
+
+            const formatoSeleccionado = document.querySelector('input[name="formato_hora"]:checked').value;
+			const estiloSeleccionado = document.querySelector('input[name="estilo"]:checked').value;
+
+            const payload = {
+                event: "sendToPlugin",
+                action: "com.ags.info_clock.lyt05_landscapes",
+                context: actionContext,
+                payload: {
+                    "formato_hora": formatoSeleccionado,
+                    "estilo": estiloSeleccionado
+                }
+            };
+            websocket.send(JSON.stringify(payload));
+        }
+    </script>
+</body>
+</html>

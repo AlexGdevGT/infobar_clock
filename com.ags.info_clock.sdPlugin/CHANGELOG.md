@@ -1,10 +1,43 @@
 # CHANGELOG
 
-## [1.0.6] - 2026-05-??
+## [1.0.6] - 2026-05-19
 
 ### Added
 
-- Layouts and themes
+- Styles and themes, now configurable in the property inspector
+- `landscapes.html` for Landscapes plugin option
+- `plex_mono.html` for Plex Mono plugin option
+- `simple.html` for Simple clock plugin option
+- `vintage.html` for Vintage plugin option
+- `nature1_background.png` for landscapes background plugin option
+- `nature2_background.png` for landscapes background plugin option
+
+### Changed
+
+- Rename file `pi.html` to `simple.html`, property inspector for "Simple" clock
+- Updated `manifest.json` for all their components
+
+### Removed
+
+- All secundaries files like lyt01*.rs, lyt05*.rs, lyt07*.rs, lyt16*.rs that no had property inspector
+- `lyt01_black.rs` now configurable with `lyt01_orbi_outline.rs` and property ispector `orbi_outline.html`
+- `lyt01_red.rs` now configurable with `lyt01_orbi_outline.rs` and property ispector `orbi_outline.html`
+- `lyt01_white.rs` now configurable with `lyt01_orbi_outline.rs` and property ispector `orbi_outline.html`
+- `lyt01.rs` merge into `lyt01_orbi_outline.rs`
+- `lyt05_autumn.rs` now configurable with `lyt05_landscapes.rs` and property ispector `landscapes.html`
+- `lyt05_beach.rs` now configurable with `lyt05_landscapes.rs` and property ispector `landscapes.html`
+- `lyt05_night.rs` now configurable with `lyt05_landscapes.rs` and property ispector `landscapes.html`
+- `lyt05.rs` merge into `lyt05_landscapes.rs`
+- `lyt07_black.rs` now configurable with `lyt07_plex_mono.rs` and property ispector `plex_mono.html`
+- `lyt07_yellow.rs` now configurable with `lyt07_plex_mono.rs` and property ispector `plex_mono.html`
+- `lyt07.rs` merge into `lyt07_plex_mono.rs`
+- `lyt16_blue.rs` now configurable with `lyt16_vintage.rs` and property ispector `vintage.html`
+- `lyt16_brown.rs` now configurable with `lyt16_vintage.rs` and property ispector `vintage.html`
+- `lyt16_green.rs` now configurable with `lyt16_vintage.rs` and property ispector `vintage.html`
+- `lyt16_white.rs` now configurable with `lyt16_vintage.rs` and property ispector `vintage.html`
+- `lyt16.rs` merge into `lyt16_vintage.rs` 
+- `orbiout_black.png` now a square color for selecting style
+- `orbiout_red.png` now a square color for selecting style
 
 ## [1.0.5] - 2026-05-11
 

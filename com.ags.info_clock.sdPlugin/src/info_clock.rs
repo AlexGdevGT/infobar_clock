@@ -9,7 +9,7 @@ use chrono::{Local};
 use std::sync::Arc;
 use tokio::sync::watch;
 
-use crate::utils::get_dayname;
+use crate::utils::get_dayname_es;
 use crate::utils::FormatoHora;
 
 #[derive(Serialize, Deserialize, Default, Clone)]
@@ -40,15 +40,13 @@ fn generate_clock_image(formato: &FormatoHora) -> Result<String, String> {
         *pixel = Rgba([0, 0, 0, 255]);
     }
 
-    // Load font
-    //let font_data = include_bytes!("../assets/fonts/Roboto-Regular.ttf");
     let font_data = include_bytes!("../assets/fonts/RobotoCondensed-Bold.ttf");
     let font = FontRef::try_from_slice(font_data).map_err(|e| e.to_string())?;
 
     // Get current time and date
     let now = Local::now();
 
-    // Formatear hora según el setting recibido desde pi.html
+    // Formatear hora según el setting recibido desde propertyInspector
     let (time_str, ampm_label) = match formato {
         FormatoHora::AmPm => {
             let hour12 = now.format("%I:%M").to_string();
@@ -60,7 +58,7 @@ fn generate_clock_image(formato: &FormatoHora) -> Result<String, String> {
         }
     };
 
-    let day_str = get_dayname();
+    let day_str = get_dayname_es();
     let date_str = now.format("%d/%m/%Y").to_string();
 
     let text_color = Rgba([255, 255, 255, 255]);

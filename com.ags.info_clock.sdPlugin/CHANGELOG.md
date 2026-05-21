@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [1.0.6] - 2026-05-19
+## [1.0.6] - 2026-05-20
 
 ### Added
 
@@ -11,6 +11,7 @@
 - `vintage.html` for Vintage plugin option
 - `nature1_background.png` for landscapes background plugin option
 - `nature2_background.png` for landscapes background plugin option
+- "Coding" clock
 
 ### Changed
 

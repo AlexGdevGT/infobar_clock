@@ -3,6 +3,10 @@ use ab_glyph::{FontRef, PxScale};
 use imageproc::drawing::draw_text_mut;
 use image::{ImageBuffer, Rgba};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+// Carga el JSON en tiempo de compilación
+const TRANSLATIONS: &str = include_str!("../assets/translations.json");
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Default)]
 #[serde(rename_all = "lowercase")]
@@ -17,7 +21,7 @@ pub enum FormatoHora {
 /**
  * Obtiene el día de la semana en español
  */
-pub fn get_dayname() -> &'static str {
+pub fn get_dayname_es() -> &'static str {
     let now = Local::now();
     match now.weekday() {
         chrono::Weekday::Mon => "lunes",
@@ -28,6 +32,29 @@ pub fn get_dayname() -> &'static str {
         chrono::Weekday::Sat => "sábado",
         chrono::Weekday::Sun => "domingo",
     }
+}
+
+pub fn get_dayname(lang: &str) -> String {
+    let translations: Value = serde_json::from_str(TRANSLATIONS)
+        .expect("Error al parsear translations.json");
+
+    // Obtener la clave del día actual
+    let now = Local::now();
+    let day_key = match now.weekday() {
+        chrono::Weekday::Mon => "Mon",
+        chrono::Weekday::Tue => "Tue",
+        chrono::Weekday::Wed => "Wed",
+        chrono::Weekday::Thu => "Thu",
+        chrono::Weekday::Fri => "Fri",
+        chrono::Weekday::Sat => "Sat",
+        chrono::Weekday::Sun => "Sun",
+    };
+
+    // Buscar la traducción, si no existe el idioma cae a inglés
+    translations[lang][day_key]
+        .as_str()
+        .unwrap_or_else(|| translations["en"][day_key].as_str().unwrap_or(day_key))
+        .to_string()
 }
 
 /**

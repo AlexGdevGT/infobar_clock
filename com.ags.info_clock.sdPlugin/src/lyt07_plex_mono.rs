@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use tokio::sync::watch;
 use crate::utils::FormatoHora;
-use crate::utils::get_dayname;
+use crate::utils::get_dayname_es;
 
 const THEME_YELLOW: i8 = 71;
 const THEME_BLACK: i8 = 72;
@@ -75,8 +75,8 @@ fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String
             (now.format("%H:%M").to_string(), None)
         }
     };
-    let day_str = get_dayname();
-    let date_str = now.format("%m/%d/%Y").to_string();
+    let day_str = get_dayname_es();
+    let date_str = now.format("%d/%m/%Y").to_string();
 
     // Draw time 
     let time_scale = PxScale::from(34_f32 * 1.333_f32);

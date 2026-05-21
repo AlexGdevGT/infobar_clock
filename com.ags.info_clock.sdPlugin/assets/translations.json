@@ -1,0 +1,29 @@
+{
+    "es": {
+        "Mon": "lunes",
+        "Tue": "martes",
+        "Wed": "miércoles",
+        "Thu": "jueves",
+        "Fri": "viernes",
+        "Sat": "sábado",
+        "Sun": "domingo"
+    },
+    "en": {
+        "Mon": "Monday",
+        "Tue": "Tuesday",
+        "Wed": "Wednesday",
+        "Thu": "Thursday",
+        "Fri": "Friday",
+        "Sat": "Saturday",
+        "Sun": "Sunday"
+    },
+    "it": {
+        "Mon": "lunedì",
+        "Tue": "martedì",
+        "Wed": "mercoledì",
+        "Thu": "giovedì",
+        "Fri": "venerdì",
+        "Sat": "sabato",
+        "Sun": "domenica"
+    }
+}

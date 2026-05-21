@@ -1,15 +1,21 @@
 # Infobar Clock
 A collections of clocks for the infobar in Stream Deck Neo.  
-This clocks based in the first version of evilbug [evilbug:ft/neo-infobar](https://github.com/evilbug/OpenDeck/tree/ft/neo-infobar) also some styles from the elgato software.
+This clocks based in the first version of evilbug [evilbug:ft/neo-infobar](https://github.com/evilbug/OpenDeck/tree/ft/neo-infobar) also some styles inspired from the elgato software.
 
 ## Clocks Layouts
 
-- Simple
+- Simple  
+![simple](screenshoots/simple.png)
 - Orbi Outline  
-![black](screenshoots/orbiout_black.png)  ![red](screenshoots/orbiout_red.png)
-- Landscapes
-- Plex Mono
-- Vintage
+![black](screenshoots/orbiout_black.png)  ![green](screenshoots/orbiout_green.png)  ![red](screenshoots/orbiout_red.png)  ![white](screenshoots/orbiout_white.png)
+- Landscapes  
+![autumn](screenshoots/landscape_autumn.png)  ![beach](screenshoots/landscape_beach.png)  ![nigh](screenshoots/landscape_night.png)  ![nat1](screenshoots/landscape_nature1.png)  ![nat2](screenshoots/landscape_nature2.png)
+- Plex Mono  
+![black](screenshoots/plexmono_black.png)  ![yellow](screenshoots/plexmono_yellow.png)  ![white](screenshoots/plexmono_white.png)
+- Vintage  
+![blue](screenshoots/vintage_blue.png)  ![bown](screenshoots/vintage_brown.png)  ![green](screenshoots/vintage_green.png)  ![white](screenshoots/vintage_white.png)  
+- Coding  
+![dark](screenshoots/coding_dark.png)  ![solarized](screenshoots/coding_solarized.png)  ![light](screenshoots/coding_light.png)
 
 ## Installation
 
@@ -17,7 +23,7 @@ Install via OpenDeck pluging manager or manually in your plugins directory
 
 ## Usage
 
-Just drag and drop in the infobar component and click it for configuration date format and style
+Just drag and drop in the infobar component and click it for set date format and style
 
 ## Credits
 

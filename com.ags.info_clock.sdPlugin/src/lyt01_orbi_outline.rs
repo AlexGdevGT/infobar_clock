@@ -81,13 +81,23 @@ fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String
         }
     };
 
+    let mut xtime = 20;
+    let cant_unos = time_str.split(':').next().unwrap_or("").matches('1').count();
+    if cant_unos == 1 {
+        xtime = 30;
+    } else if cant_unos >= 2 {
+        xtime = 40;
+    }
     // Draw time 
     let time_scale = PxScale::from(44_f32 * 1.333_f32);
-    draw_text_with_outline(&mut image, &time_str, 20, 0, time_scale, &font0, fondo, text_color, 2);
+    draw_text_with_outline(&mut image, &time_str, xtime, 0, time_scale, &font0, fondo, text_color, 2);
 
-    let ampm_scale = PxScale::from(15_f32 * 1.333_f32);
-    let ampm_text = ampm_str.as_deref().unwrap_or("");
-    draw_text_mut(&mut image, text_color, 200, 18, ampm_scale, &font0, ampm_text);
+    let ampm_scale = PxScale::from(16_f32 * 1.333_f32);
+    let ampm_text = ampm_str
+        .as_deref()
+        .map(|s| s.chars().map(|c| c.to_string()).collect::<Vec<_>>().join(" "))
+        .unwrap_or("".to_string());
+    draw_text_mut(&mut image, text_color, 200, 18, ampm_scale, &font0, &ampm_text);
 
     let rect = Rect::at(230, 10).of_size(4, 4);
     draw_hollow_rect_mut(&mut image, rect, text_color);

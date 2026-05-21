@@ -4,6 +4,7 @@ mod lyt01_orbi_outline;
 mod lyt05_landscapes;
 mod lyt07_plex_mono;
 mod lyt16_vintage;
+mod coding;
 use openaction::*;
 
 struct GlobalEventHandler;
@@ -44,5 +45,6 @@ async fn main() -> OpenActionResult<()> {
 	register_action(lyt01_orbi_outline::Lyt01OrbiOutlineAction::new()).await;
 	register_action(lyt07_plex_mono::Lyt07PlexMonoAction::new()).await;
 	register_action(lyt16_vintage::Lyt16VintageAction::new()).await;
+	register_action(coding::CodingAction::new()).await;
 	run(std::env::args().collect()).await
 }

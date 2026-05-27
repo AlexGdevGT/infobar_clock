@@ -1,6 +1,6 @@
 # Infobar Clock
 A collections of clocks for the infobar in Stream Deck Neo.  
-This clocks based in the first version of evilbug [evilbug:ft/neo-infobar](https://github.com/evilbug/OpenDeck/tree/ft/neo-infobar) also some styles inspired from the elgato software.
+This clocks are inpired by the first version of evilbug [evilbug:ft/neo-infobar](https://github.com/evilbug/OpenDeck/tree/ft/neo-infobar) also some styles inspired from the elgato software.
 
 ## Clocks Layouts
 
@@ -19,11 +19,15 @@ This clocks based in the first version of evilbug [evilbug:ft/neo-infobar](https
 
 ## Installation
 
-Install via OpenDeck pluging manager or manually in your plugins directory
+Install via OpenDeck pluging manager or manually in your plugins directory  
+Run the command to build de plugin
+```shell
+cargo build --release
+```
 
 ## Usage
 
-Just drag and drop in the infobar component and click it for set date format and style
+Just drag and drop in the infobar component and click it for set date format and style in the property inpector
 
 ## Credits
 

@@ -1,5 +1,5 @@
 use image::{Rgba, RgbaImage};
-use imageproc::{drawing::{draw_hollow_rect_mut, draw_filled_rect_mut, draw_text_mut}, rect::Rect};
+use imageproc::{drawing::{draw_hollow_rect_mut}, rect::Rect};
 use ab_glyph::{FontRef, PxScale};
 use std::io::Cursor;
 use base64::{Engine as _, engine::general_purpose};
@@ -96,14 +96,15 @@ fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String
 
     match formato {
         FormatoHora::AmPm => {
-            let rect = Rect::at(196, 17).of_size(41, 24);
-            draw_filled_rect_mut(&mut image, rect, text_color);
-            let ampm_scale = PxScale::from(16_f32 * 1.333_f32);
+            //let rect = Rect::at(196, 17).of_size(41, 24);
+            //draw_filled_rect_mut(&mut image, rect, text_color);
+            let ampm_scale = PxScale::from(19_f32 * 1.333_f32);
             let ampm_text = ampm_str
                     .as_deref()
                     .map(|s| s.chars().map(|c| c.to_string()).collect::<Vec<_>>().join(" "))
                     .unwrap_or("".to_string());
-            draw_text_mut(&mut image, fondo, 200, 18, ampm_scale, &font0, &ampm_text);
+            //draw_text_mut(&mut image, fondo, 198, 18, ampm_scale, &font0, &ampm_text);
+            draw_text_with_outline(&mut image, &ampm_text, 198, 18, ampm_scale, &font0, fondo, text_color, 2);
         }
         FormatoHora::Veinticuatro => {}
     } 

@@ -1,0 +1,62 @@
+stages:
+  - build
+  - release
+
+variables:
+  APP_NAME: "infobar_clock"
+  PLUGIN_FOLDER: "com.ags.info_clock.sdPlugin"
+
+build:
+  stage: build
+  image: rust:latest
+
+  before_script:
+    - apt-get update
+    - apt-get install -y zip
+
+  script:
+    - cargo build --release
+
+    - mkdir -p dist/$PLUGIN_FOLDER/
+
+    # Binario
+    - cp target/release/$APP_NAME dist/$PLUGIN_FOLDER/info_clock-x86_64-unknown-linux-gnu
+
+    # Archivos extra
+    - cp manifest.json dist/$PLUGIN_FOLDER/
+    - cp -r assets dist/$PLUGIN_FOLDER/
+
+    # Crear zip
+    - zip -r ${APP_NAME}-${CI_COMMIT_TAG}.zip dist
+
+  artifacts:
+    paths:
+      - ${APP_NAME}-${CI_COMMIT_TAG}.zip
+
+  rules:
+    # Solo correr cuando hay tag
+    - if: $CI_COMMIT_TAG
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+
+  needs:
+    - job: build
+      artifacts: true
+
+  script:
+    - echo "Creating release"
+
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: "Release $CI_COMMIT_TAG"
+    description: "Release automática generada por GitLab CI"
+
+    assets:
+      links:
+        - name: "${APP_NAME}-${CI_COMMIT_TAG}.zip"
+          url: "${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}/artifacts/file/${APP_NAME}-${CI_COMMIT_TAG}.zip"
+
+  rules:
+    - if: $CI_COMMIT_TAG

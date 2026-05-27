@@ -1,5 +1,5 @@
 use image::{Rgba, RgbaImage};
-use imageproc::{drawing::{draw_hollow_rect_mut, draw_text_mut}, rect::Rect};
+use imageproc::{drawing::{draw_hollow_rect_mut, draw_filled_rect_mut, draw_text_mut}, rect::Rect};
 use ab_glyph::{FontRef, PxScale};
 use std::io::Cursor;
 use base64::{Engine as _, engine::general_purpose};
@@ -17,6 +17,8 @@ const THEME_RED: i8 = 11;
 const THEME_GREEN: i8 = 12;
 const THEME_WHITE: i8 = 13;
 const THEME_BLACK: i8 = 14;
+
+const TAG: &str = "[Lyt01OrbiOutline]";
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
@@ -92,12 +94,20 @@ fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String
     let time_scale = PxScale::from(44_f32 * 1.333_f32);
     draw_text_with_outline(&mut image, &time_str, xtime, 0, time_scale, &font0, fondo, text_color, 2);
 
-    let ampm_scale = PxScale::from(16_f32 * 1.333_f32);
-    let ampm_text = ampm_str
-        .as_deref()
-        .map(|s| s.chars().map(|c| c.to_string()).collect::<Vec<_>>().join(" "))
-        .unwrap_or("".to_string());
-    draw_text_mut(&mut image, text_color, 200, 18, ampm_scale, &font0, &ampm_text);
+    match formato {
+        FormatoHora::AmPm => {
+            let rect = Rect::at(196, 17).of_size(41, 24);
+            draw_filled_rect_mut(&mut image, rect, text_color);
+            let ampm_scale = PxScale::from(16_f32 * 1.333_f32);
+            let ampm_text = ampm_str
+                    .as_deref()
+                    .map(|s| s.chars().map(|c| c.to_string()).collect::<Vec<_>>().join(" "))
+                    .unwrap_or("".to_string());
+            draw_text_mut(&mut image, fondo, 200, 18, ampm_scale, &font0, &ampm_text);
+        }
+        FormatoHora::Veinticuatro => {}
+    } 
+    
 
     let rect = Rect::at(230, 10).of_size(4, 4);
     draw_hollow_rect_mut(&mut image, rect, text_color);
@@ -135,17 +145,17 @@ impl Action for Lyt01OrbiOutlineAction {
         instance: &Instance,
         _settings: &Self::Settings,
     ) -> OpenActionResult<()> {
-        log::info!("lyt01_orbi_outline started");
+        log::info!("-- lyt01_orbi_outline started --");
 
         let tema:i8 = convert_style_to_theme(&_settings.estilo);
-        log::info!(">>> Tema seleccionado: {}", tema);
+        log::info!("{} Tema seleccionado: {} {}, formato: {}", TAG, tema, _settings.estilo, if _settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" });
 
-        // Inicializar con el formato guardado
-        let _ = self.formato_tx.send(_settings.formato_hora.clone());
         // Crear un receiver para este loop
         let mut formato_rx = self.formato_tx.subscribe();
-        let _estilo_inicial = self.estilo_tx.send(tema.clone());
+        // Inicializar con el formato guardado
+        let _ = self.formato_tx.send(_settings.formato_hora.clone());
         let mut estilo_rx = self.estilo_tx.subscribe();
+        let _ = self.estilo_tx.send(tema.clone());
 
         let instance_id = instance.instance_id.clone();
         
@@ -153,6 +163,7 @@ impl Action for Lyt01OrbiOutlineAction {
             loop {
                 let formato = formato_rx.borrow().clone();
                 let tema_actual = estilo_rx.borrow().clone();
+                //log::info!("{} Generando imagen con formato: {}, tema: {}", TAG, if formato == FormatoHora::AmPm { "ampm" } else { "24h" }, tema_actual);
                 match generate_clock_image(tema_actual, &formato) {
                     Ok(b64_image) => {
                         if let Some(inst) = openaction::get_instance(instance_id.clone()).await {
@@ -170,16 +181,15 @@ impl Action for Lyt01OrbiOutlineAction {
                 // Esperar lo que ocurra primero: cambio de formato O 10 segundos
                 tokio::select! {
                     _ = formato_rx.changed() => {
-                        log::info!("Formato cambiado, actualizando imagen...");
+                        log::info!("{} Formato cambiado, actualizando imagen...", TAG);
                         // continúa el loop inmediatamente
                     }
                     _ = estilo_rx.changed() => {
-                        log::info!("Estilo cambiado, actualizando imagen...");
+                        log::info!("{} Estilo cambiado, actualizando imagen...", TAG);
                         // continúa el loop inmediatamente
                     }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
                         // continúa el loop por el tick normal
-                        log::info!(">>> select! despertó por timeout");
                     }
                 }
             }
@@ -224,7 +234,8 @@ impl Action for Lyt01OrbiOutlineAction {
         instance.set_settings(&new_settings).await?;
 
         log::info!(
-            "Settings actualizados: formato='{}'",
+            "{} Settings actualizados: formato='{}'",
+            TAG,
             if new_settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" }
         );
 

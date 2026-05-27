@@ -12,6 +12,8 @@ use tokio::sync::watch;
 use crate::utils::get_dayname_es;
 use crate::utils::FormatoHora;
 
+const TAG: &str = "[InfoClock]";
+
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
 pub struct InfoClockSettings {
@@ -102,11 +104,12 @@ impl Action for InfoClockAction {
         _settings: &Self::Settings,
     ) -> OpenActionResult<()> {
         log::info!("info_clock started");
-
-        // Inicializar con el formato guardado
-        let _ = self.formato_tx.send(_settings.formato_hora.clone());
+        log::info!("Formato inicial: {}", if _settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" });
+        
         // Crear un receiver para este loop
         let mut formato_rx = self.formato_tx.subscribe();
+        // Inicializar con el formato guardado
+        let _ = self.formato_tx.send(_settings.formato_hora.clone());
         
         let instance_id = instance.instance_id.clone();
 
@@ -114,7 +117,7 @@ impl Action for InfoClockAction {
             // Leer el formato actual desde los settings vivos del instance
             loop {
                 let formato = formato_rx.borrow().clone();
-
+                log::info!("{} Generando grafica, formato : {}", TAG, if formato == FormatoHora::AmPm { "ampm" } else { "24h" });
                 match generate_clock_image(&formato) {
                     Ok(b64_image) => {
                         if let Some(inst) = openaction::get_instance(instance_id.clone()).await {
@@ -132,12 +135,11 @@ impl Action for InfoClockAction {
                 // Esperar lo que ocurra primero: cambio de formato O 10 segundos
                 tokio::select! {
                     _ = formato_rx.changed() => {
-                        log::info!("Formato cambiado, actualizando imagen...");
+                        log::info!("{} Formato cambiado, actualizando imagen...", TAG);
                         // continúa el loop inmediatamente
                     }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
                         // continúa el loop por el tick normal
-                        log::info!(">>> select! despertó por timeout");
                     }
                 }
             }
@@ -153,7 +155,7 @@ impl Action for InfoClockAction {
         _settings: &Self::Settings,
         payload: &serde_json::Value,
     ) -> OpenActionResult<()> {
-        log::info!(">>> send_to_plugin recibido: {:?}", payload);
+        log::info!("{} send_to_plugin recibido: {:?}", TAG, payload);
         
         // Clonar los settings que ya vienen como parámetro
         let mut new_settings = _settings.clone();
@@ -167,12 +169,12 @@ impl Action for InfoClockAction {
                 "ampm" => FormatoHora::AmPm,
                 _ => FormatoHora::Veinticuatro,
             };
-            log::info!(">>> formato parseado: {}", fmt);
+            log::info!("{} formato parseado: {}", TAG, fmt);
         }
 
         // Notifica al loop inmediatamente
         let send_result = self.formato_tx.send(new_settings.formato_hora.clone());
-        log::info!(">>> watch send result: {:?}", send_result);
+        log::info!("{} watch send result: {:?}", TAG, send_result);
 
         // Persistir los settings actualizados para que el loop los lea
         instance.set_settings(&new_settings).await?;

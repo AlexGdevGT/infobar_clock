@@ -184,7 +184,6 @@ impl Action for CodingAction {
                     }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
                         // continúa el loop por el tick normal
-                        log::info!(">>> select! despertó por timeout");
                     }
                 }
             }

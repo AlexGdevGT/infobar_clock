@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [1.0.7] - 2026-05-26
+
+### Fixed
+
+- Fix retrieve settings and draw clocks, it was getting default setting not saved
+
+### Changed
+
+- Orbi Outline, now show AM/PM in a square
+
+### Removed
+
+- Some innecesary logging
+
 ## [1.0.6] - 2026-05-20
 
 ### Added

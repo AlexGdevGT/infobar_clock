@@ -133,12 +133,12 @@ impl Action for Lyt07PlexMonoAction {
     ) -> OpenActionResult<()> {
         log::info!("lyt07_plex_mono started");
 		let tema:i8 = convert_style_to_theme(&_settings.estilo);
-		// Inicializar con el formato guardado
-        let _ = self.formato_tx.send(_settings.formato_hora.clone());
-        // Crear un receiver para este loop
+		// Crear un receiver para este loop
         let mut formato_rx = self.formato_tx.subscribe();
-        let _estilo_inicial = self.estilo_tx.send(tema.clone());
+        // Inicializar con el formato guardado
+        let _ = self.formato_tx.send(_settings.formato_hora.clone());
         let mut estilo_rx = self.estilo_tx.subscribe();
+        let _estilo_inicial = self.estilo_tx.send(tema.clone());
         let instance_id = instance.instance_id.clone();
         tokio::spawn(async move {
             loop {
@@ -169,7 +169,6 @@ impl Action for Lyt07PlexMonoAction {
                     }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
                         // continúa el loop por el tick normal
-                        log::info!(">>> select! despertó por timeout");
                     }
                 }
             }

@@ -10,6 +10,9 @@ build:
   stage: build
   image: rust:latest
 
+  tags:
+    - rust
+
   before_script:
     - apt-get update
     - apt-get install -y zip

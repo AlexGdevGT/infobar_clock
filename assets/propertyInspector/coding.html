@@ -12,11 +12,11 @@
     </div>
 
     <div class="sdpi-item" type="radio">
-        <div class="sdpi-item-label">Formato hora</div>
+        <div class="sdpi-item-label">Hour Format</div>
         <div class="sdpi-item-value">
             <div class="sdpi-item-child">
                 <input id="formato24" type="radio" name="formato_hora" value="24h" checked onchange="enviarAlPlugin()">
-                <label for="formato24"><span></span>24 horas</label>
+                <label for="formato24"><span></span>24 hours</label>
             </div>
             <div class="sdpi-item-child">
                 <input id="formatoAMPM" type="radio" name="formato_hora" value="ampm" onchange="enviarAlPlugin()">
@@ -25,8 +25,22 @@
         </div>
     </div>
 
+    <div class="sdpi-item" type="radio">
+        <div class="sdpi-item-label">Date Format</div>
+        <div class="sdpi-item-value">
+            <div class="sdpi-item-child">
+                <input id="dfddmm" type="radio" name="formato_fecha" value="dfddmm" checked onchange="enviarAlPlugin()">
+                <label for="dfddmm"><span></span>DD/MM</label>
+            </div>
+            <div class="sdpi-item-child">
+                <input id="dfmmdd" type="radio" name="formato_fecha" value="dfmmdd" onchange="enviarAlPlugin()">
+                <label for="dfmmdd"><span></span>MM/DD</label>
+            </div>
+        </div>
+    </div>
+
 	<div class="sdpi-item" type="radio">
-		<div class="sdpi-item-label">Estilo</div>
+		<div class="sdpi-item-label">Style</div>
 		<div class="sdpi-item-value">
 
 			<div class="sdpi-item-child">
@@ -49,11 +63,14 @@
 
 	<div class="sdpi-wrapper">
 		<div class="sdpi-item" type="select">
-			<div class="sdpi-item-label">Idioma dia semana</div>
+			<div class="sdpi-item-label">Weekday Language</div>
 			<select class="sdpi-item-value select" id="language" onchange="enviarAlPlugin()">
-				<option value="es">Español</option>
-				<option value="en">Inglés</option>
-				<option value="it">Italiano</option>
+				<option value="en">English</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+				<option value="it">Italian</option>
+                <option value="pt">Portuguese</option>
+                <option value="es">Spanish</option>
 			</select>
 		</div>
 	</div>
@@ -87,6 +104,11 @@
                             var radio = document.querySelector('input[name="formato_hora"][value="' + settings.formato_hora + '"]');
                             if (radio) radio.checked = true;
                         }
+                        console.log("formato_fecha guardado: " + settings.formato_fecha);
+                        if (settings.formato_fecha) {
+                            var radio = document.querySelector('input[name="formato_fecha"][value="' + settings.formato_fecha + '"]');
+                            if (radio) radio.checked = true;
+                        }
                         console.log("estilo guardado: " + settings.estilo);
                         if (settings.estilo) {
                             var radio = document.querySelector('input[name="estilo"][value="' + settings.estilo + '"]');
@@ -106,6 +128,7 @@
             if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
 
             const formatoSeleccionado = document.querySelector('input[name="formato_hora"]:checked').value;
+            const formatoFechaSeleccionado = document.querySelector('input[name="formato_fecha"]:checked').value;
 			const estiloSeleccionado = document.querySelector('input[name="estilo"]:checked').value;
 			const languageSeleccionado = document.getElementById('language').value;
             const payload = {
@@ -114,6 +137,7 @@
                 context: actionContext,
                 payload: {
                     "formato_hora": formatoSeleccionado,
+                    "formato_fecha": formatoFechaSeleccionado,
                     "estilo": estiloSeleccionado,
                     "language": languageSeleccionado
                 }

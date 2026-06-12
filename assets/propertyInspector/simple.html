@@ -12,11 +12,11 @@
     </div>
 
     <div class="sdpi-item" type="radio">
-        <div class="sdpi-item-label">Formato hora</div>
+        <div class="sdpi-item-label">Hour Format</div>
         <div class="sdpi-item-value">
             <div class="sdpi-item-child">
                 <input id="formato24" type="radio" name="formato_hora" value="24h" checked onchange="enviarAlPlugin()">
-                <label for="formato24"><span></span>24 horas</label>
+                <label for="formato24"><span></span>24 hours</label>
             </div>
             <div class="sdpi-item-child">
                 <input id="formatoAMPM" type="radio" name="formato_hora" value="ampm" onchange="enviarAlPlugin()">
@@ -24,6 +24,34 @@
             </div>
         </div>
     </div>
+
+    <div class="sdpi-item" type="radio">
+        <div class="sdpi-item-label">Date Format</div>
+        <div class="sdpi-item-value">
+            <div class="sdpi-item-child">
+                <input id="dfddmmyyyy" type="radio" name="formato_fecha" value="dfddmmyyyy" checked onchange="enviarAlPlugin()">
+                <label for="dfddmmyyyy"><span></span>DD/MM/YYYY</label>
+            </div>
+            <div class="sdpi-item-child">
+                <input id="dfmmddyyyy" type="radio" name="formato_fecha" value="dfmmddyyyy" onchange="enviarAlPlugin()">
+                <label for="dfmmddyyyy"><span></span>MM/DD/YYYY</label>
+            </div>
+        </div>
+    </div>
+    
+    <div class="sdpi-wrapper">
+		<div class="sdpi-item" type="select">
+			<div class="sdpi-item-label">Weekday Language</div>
+			<select class="sdpi-item-value select" id="language" onchange="enviarAlPlugin()">
+				<option value="en">English</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+				<option value="it">Italian</option>
+                <option value="pt">Portuguese</option>
+                <option value="es">Spanish</option>
+			</select>
+		</div>
+	</div>
 
     <script>
         var websocket = null;
@@ -42,6 +70,9 @@
                 var json = { event: inRegisterEvent, uuid: inUUID };
                 websocket.send(JSON.stringify(json));
                 console.log("connectElgato iniciando conexion " + pluginUUID);
+                if (actionInfo === undefined) {
+                    actionInfo = JSON.parse(inActionInfo);
+                } 
 
                 // Cargar settings guardados al conectar
                 if (actionInfo.payload && actionInfo.payload.settings) { // inActionInfo
@@ -53,6 +84,14 @@
                             var radio = document.querySelector('input[name="formato_hora"][value="' + settings.formato_hora + '"]');
                             if (radio) radio.checked = true;
                         }
+                        if (settings.formato_fecha) {
+                            var radio = document.querySelector('input[name="formato_fecha"][value="' + settings.formato_fecha + '"]');
+                            if (radio) radio.checked = true;
+                        }
+                        if (settings.language) {
+                            var select = document.getElementById('language');
+                            if (select) select.value = settings.language;
+                        }
                     }
                 }
             };
@@ -62,13 +101,17 @@
             if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
 
             const formatoSeleccionado = document.querySelector('input[name="formato_hora"]:checked').value;
+            const fechaSeleccionada = document.querySelector('input[name="formato_fecha"]:checked').value;
+            const languageSeleccionado = document.getElementById('language').value;
 
             const payload = {
                 event: "sendToPlugin",
                 action: "com.ags.info_clock.clock1",
                 context: actionContext,
                 payload: {
-                    "formato_hora": formatoSeleccionado
+                    "formato_hora": formatoSeleccionado,
+                    "formato_fecha": fechaSeleccionada,
+                    "language": languageSeleccionado
                 }
             };
             websocket.send(JSON.stringify(payload));

@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use tokio::sync::watch;
 use crate::utils::FormatoHora;
-use crate::utils::get_dayname_es;
+use crate::utils::get_dayname;
 
 const THEME_YELLOW: i8 = 71;
 const THEME_BLACK: i8 = 72;
@@ -22,14 +22,18 @@ const THEME_WHITE: i8 = 73;
 pub struct Lyt07PlexMonoSettings {
     pub formato_hora: FormatoHora,
     pub estilo: String,
+    pub formato_fecha: String,
+    pub language: String,
 }
 
 pub struct Lyt07PlexMonoAction {
 	formato_tx: Arc<watch::Sender<FormatoHora>>,
     estilo_tx: Arc<watch::Sender<i8>>,
+    formato_fecha_tx: Arc<watch::Sender<String>>,
+	language_tx: Arc<watch::Sender<String>>,
 }
 
-fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String> {
+fn generate_clock_image(tema: i8,formato: &FormatoHora, formato_fecha: &str, language: &str) -> Result<String, String> {
     let mut image = RgbaImage::new(248, 58);
     let mut fondo = Rgba([255, 255, 255, 255]);
     let mut text_color = Rgba([251, 219, 0, 255]);
@@ -75,8 +79,12 @@ fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String
             (now.format("%H:%M").to_string(), None)
         }
     };
-    let day_str = get_dayname_es();
-    let date_str = now.format("%d/%m/%Y").to_string();
+    let day_str = get_dayname(language);
+    let date_str = match formato_fecha {
+        "dfddmmyyyy" => now.format("%d/%m/%Y").to_string(),
+        "dfmmddyyyy" => now.format("%m/%d/%Y").to_string(),
+        _ => now.format("%d/%m/%Y").to_string(),
+    };
 
     // Draw time 
     let time_scale = PxScale::from(34_f32 * 1.333_f32);
@@ -114,9 +122,13 @@ impl Lyt07PlexMonoAction {
     pub fn new() -> Self {
         let (tx, _) = watch::channel(FormatoHora::default());
         let (txs, _) = watch::channel(THEME_YELLOW);
+        let (txff, _) = watch::channel::<String>("dfddmmyyyy".into());
+        let (txl, _) = watch::channel::<String>("es".into());
         Self {
             formato_tx: Arc::new(tx),
             estilo_tx: Arc::new(txs),
+            formato_fecha_tx: Arc::new(txff),
+            language_tx: Arc::new(txl),
         }
     }
 }
@@ -139,12 +151,18 @@ impl Action for Lyt07PlexMonoAction {
         let _ = self.formato_tx.send(_settings.formato_hora.clone());
         let mut estilo_rx = self.estilo_tx.subscribe();
         let _estilo_inicial = self.estilo_tx.send(tema.clone());
+        let _ = self.formato_fecha_tx.send(_settings.formato_fecha.clone());
+        let mut formato_fecha_rx = self.formato_fecha_tx.subscribe();
+        let _language_inicial = self.language_tx.send(_settings.language.clone());
+        let mut language_rx = self.language_tx.subscribe();
         let instance_id = instance.instance_id.clone();
         tokio::spawn(async move {
             loop {
 				let formato = formato_rx.borrow().clone();
                 let tema_actual = estilo_rx.borrow().clone();
-                match generate_clock_image(tema_actual, &formato) {
+                let formato_fecha_actual = formato_fecha_rx.borrow().clone();
+                let language_actual = language_rx.borrow().clone();
+                match generate_clock_image(tema_actual, &formato, &formato_fecha_actual, &language_actual) {
                     Ok(b64_image) => {
                         if let Some(inst) = openaction::get_instance(instance_id.clone()).await {
                             if let Err(e) = inst.set_image(Some(b64_image), None).await {
@@ -165,6 +183,14 @@ impl Action for Lyt07PlexMonoAction {
                     }
                     _ = estilo_rx.changed() => {
                         log::info!("Estilo cambiado, actualizando imagen...");
+                        // continúa el loop inmediatamente
+                    }
+                    _ = formato_fecha_rx.changed() => {
+                        log::info!("Formato de fecha cambiado, actualizando imagen...");
+                        // continúa el loop inmediatamente
+                    }
+                    _ = language_rx.changed() => {
+                        log::info!("Idioma cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
@@ -200,13 +226,28 @@ impl Action for Lyt07PlexMonoAction {
             log::info!(">>> estilo parseado: {}", estilo);
         }
 
+        if let Some(fmt) = payload.get("formato_fecha").and_then(|v| v.as_str()) {
+            new_settings.formato_fecha = fmt.to_string();
+            //log::info!(">>> formato de fecha parseado: {}", fmt);
+        }
+        if let Some(language) = payload.get("language").and_then(|v| v.as_str()) {
+            new_settings.language = language.to_string();
+            //log::info!(">>> idioma parseado: {}", language);
+        }
+
         // Notifica al loop inmediatamente
-        let send_result = self.formato_tx.send(new_settings.formato_hora.clone());
-        log::info!(">>> watch send result: {:?}", send_result);
+        let _send_result = self.formato_tx.send(new_settings.formato_hora.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
 
         let tema:i8 = convert_style_to_theme(&new_settings.estilo);
-        let send_result = self.estilo_tx.send(tema.clone());
-        log::info!(">>> watch send result: {:?}", send_result);
+        let _send_result = self.estilo_tx.send(tema.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
+
+        let _send_result = self.formato_fecha_tx.send(new_settings.formato_fecha.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
+
+        let _send_result = self.language_tx.send(new_settings.language.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
 
         // Persistir los settings actualizados para que el loop los lea
         instance.set_settings(&new_settings).await?;

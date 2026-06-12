@@ -21,6 +21,7 @@ const THEME_LIGHT: i8 = 93;
 #[serde(default)]
 pub struct CodingSettings {
     pub formato_hora: FormatoHora,
+    pub formato_fecha: String,
     pub estilo: String,
 	pub language: String,
 }
@@ -28,10 +29,11 @@ pub struct CodingSettings {
 pub struct CodingAction {
 	formato_tx: Arc<watch::Sender<FormatoHora>>,
     estilo_tx: Arc<watch::Sender<i8>>,
+	formato_fecha_tx: Arc<watch::Sender<String>>,
 	language_tx: Arc<watch::Sender<String>>,
 }
 
-fn generate_clock_image(tema: i8,formato: &FormatoHora, language: &str) -> Result<String, String> {
+fn generate_clock_image(tema: i8,formato: &FormatoHora, formato_fecha: &str, language: &str) -> Result<String, String> {
     let mut image = RgbaImage::new(248, 58);
     let mut fondo = Rgba([255, 255, 255, 255]);
     let mut time_color = Rgba([251, 219, 0, 255]);
@@ -82,7 +84,11 @@ fn generate_clock_image(tema: i8,formato: &FormatoHora, language: &str) -> Resul
         }
     };
     let day_str = get_dayname(language).chars().take(3).collect::<String>().to_uppercase(); // Solo las 3 primeras letras del día en mayúscula;
-    let date_str = now.format("%d/%m").to_string();
+    let date_str = match formato_fecha {
+        "dfddmm" => now.format("%d/%m").to_string(),
+        "dfmmdd" => now.format("%m/%d").to_string(),
+        _ => now.format("%d/%m").to_string(),
+    };
 
     // Draw time 
     let time_scale = PxScale::from(42_f32 * 1.333_f32);
@@ -120,9 +126,11 @@ impl CodingAction {
     pub fn new() -> Self {
         let (tx, _) = watch::channel(FormatoHora::default());
         let (txs, _) = watch::channel(THEME_DARK);
-        let (txl, _) = watch::channel("es".into());
+        let (txl, _) = watch::channel::<String>("es".into());
+        let (txff, _) = watch::channel::<String>("dfddmm".into());
         Self {
             formato_tx: Arc::new(tx),
+            formato_fecha_tx: Arc::new(txff),
             estilo_tx: Arc::new(txs),
             language_tx: Arc::new(txl),
         }
@@ -145,6 +153,8 @@ impl Action for CodingAction {
         let _ = self.formato_tx.send(_settings.formato_hora.clone());
         // Crear un receiver para este loop
         let mut formato_rx = self.formato_tx.subscribe();
+        let _ = self.formato_fecha_tx.send(_settings.formato_fecha.clone());
+        let mut formato_fecha_rx = self.formato_fecha_tx.subscribe();
         let _estilo_inicial = self.estilo_tx.send(tema.clone());
         let mut estilo_rx = self.estilo_tx.subscribe();
         let _language_inicial = self.language_tx.send(_settings.language.clone());
@@ -154,8 +164,9 @@ impl Action for CodingAction {
             loop {
 				let formato = formato_rx.borrow().clone();
                 let tema_actual = estilo_rx.borrow().clone();
+                let formato_fecha_actual = formato_fecha_rx.borrow().clone();
                 let language_actual = language_rx.borrow().clone();
-                match generate_clock_image(tema_actual, &formato, &language_actual) {
+                match generate_clock_image(tema_actual, &formato, &formato_fecha_actual, &language_actual) {
                     Ok(b64_image) => {
                         if let Some(inst) = openaction::get_instance(instance_id.clone()).await {
                             if let Err(e) = inst.set_image(Some(b64_image), None).await {
@@ -172,6 +183,10 @@ impl Action for CodingAction {
                 tokio::select! {
                     _ = formato_rx.changed() => {
                         log::info!("Formato cambiado, actualizando imagen...");
+                        // continúa el loop inmediatamente
+                    }
+                    _ = formato_fecha_rx.changed() => {
+                        log::info!("Formato de fecha cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
                     _ = estilo_rx.changed() => {
@@ -209,26 +224,34 @@ impl Action for CodingAction {
             };
             log::info!(">>> formato parseado: {}", fmt);
         }
+        
+        if let Some(fmt) = payload.get("formato_fecha").and_then(|v| v.as_str()) {
+            new_settings.formato_fecha = fmt.to_string();
+            //log::info!(">>> formato de fecha parseado: {}", fmt);
+        }
 
         if let Some(estilo) = payload.get("estilo").and_then(|v| v.as_str()) {
             new_settings.estilo = estilo.to_string();
-            log::info!(">>> estilo parseado: {}", estilo);
+            //log::info!(">>> estilo parseado: {}", estilo);
         }
         if let Some(language) = payload.get("language").and_then(|v| v.as_str()) {
             new_settings.language = language.to_string();
-            log::info!(">>> idioma parseado: {}", language);
+            //log::info!(">>> idioma parseado: {}", language);
         }
 
         // Notifica al loop inmediatamente
-        let send_result = self.formato_tx.send(new_settings.formato_hora.clone());
-        log::info!(">>> watch send result: {:?}", send_result);
+        let _send_result = self.formato_tx.send(new_settings.formato_hora.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
+
+        let _send_result = self.formato_fecha_tx.send(new_settings.formato_fecha.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
 
         let tema:i8 = convert_style_to_theme(&new_settings.estilo);
-        let send_result = self.estilo_tx.send(tema.clone());
-        log::info!(">>> watch send result: {:?}", send_result);
+        let _send_result = self.estilo_tx.send(tema.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
 
-        let send_result = self.language_tx.send(new_settings.language.clone());
-        log::info!(">>> watch send result: {:?}", send_result);
+        let _send_result = self.language_tx.send(new_settings.language.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
 
         // Persistir los settings actualizados para que el loop los lea
         instance.set_settings(&new_settings).await?;

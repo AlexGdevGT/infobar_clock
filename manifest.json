@@ -1,8 +1,8 @@
 {
   "Name": "Info Clock",
   "Author": "Alex Godinez",
-  "Version": "1.0.7",
-  "Description": "Muestra la hora en el infobar de Stream Deck con diferentes diseños personalizables.",
+  "Version": "1.0.8",
+  "Description": "Show the time on Stream Deck's infobar with different customizable designs.",
   "Icon": "assets/icons/info_clock",
   "Category":"Info Clock",
   "Actions": [

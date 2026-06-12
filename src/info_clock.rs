@@ -9,8 +9,8 @@ use chrono::{Local};
 use std::sync::Arc;
 use tokio::sync::watch;
 
-use crate::utils::get_dayname_es;
 use crate::utils::FormatoHora;
+use crate::utils::get_dayname;
 
 const TAG: &str = "[InfoClock]";
 
@@ -19,22 +19,30 @@ const TAG: &str = "[InfoClock]";
 pub struct InfoClockSettings {
     pub mi_texto: String,
     pub formato_hora: FormatoHora,
+    pub formato_fecha: String,
+    pub language: String,
 }
 
 pub struct InfoClockAction {
     formato_tx: Arc<watch::Sender<FormatoHora>>,
+    formato_fecha_tx: Arc<watch::Sender<String>>,
+	language_tx: Arc<watch::Sender<String>>,
 }
 
 impl InfoClockAction {
     pub fn new() -> Self {
         let (tx, _) = watch::channel(FormatoHora::default());
+        let (txff, _) = watch::channel::<String>("dfddmmyyyy".into());
+        let (txl, _) = watch::channel::<String>("es".into());
         Self {
             formato_tx: Arc::new(tx),
+            formato_fecha_tx: Arc::new(txff),
+            language_tx: Arc::new(txl),
         }
     }
 }
 
-fn generate_clock_image(formato: &FormatoHora) -> Result<String, String> {
+fn generate_clock_image(formato: &FormatoHora, formato_fecha: &str, language: &str) -> Result<String, String> {
     let mut image = RgbaImage::new(248, 58);
 
     // Fill background with black
@@ -60,8 +68,12 @@ fn generate_clock_image(formato: &FormatoHora) -> Result<String, String> {
         }
     };
 
-    let day_str = get_dayname_es();
-    let date_str = now.format("%d/%m/%Y").to_string();
+    let day_str = get_dayname(language);
+    let date_str = match formato_fecha {
+        "dfddmmyyyy" => now.format("%d/%m/%Y").to_string(),
+        "dfmmddyyyy" => now.format("%m/%d/%Y").to_string(),
+        _ => now.format("%d/%m/%Y").to_string(),
+    };
 
     let text_color = Rgba([255, 255, 255, 255]);
 
@@ -104,21 +116,28 @@ impl Action for InfoClockAction {
         _settings: &Self::Settings,
     ) -> OpenActionResult<()> {
         log::info!("info_clock started");
-        log::info!("Formato inicial: {}", if _settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" });
+        //log::info!("Formato inicial: {}", if _settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" });
         
         // Crear un receiver para este loop
         let mut formato_rx = self.formato_tx.subscribe();
         // Inicializar con el formato guardado
         let _ = self.formato_tx.send(_settings.formato_hora.clone());
-        
+        let _ = self.formato_fecha_tx.send(_settings.formato_fecha.clone());
+        let mut formato_fecha_rx = self.formato_fecha_tx.subscribe();
+        let _language_inicial = self.language_tx.send(_settings.language.clone());
+        let mut language_rx = self.language_tx.subscribe();
         let instance_id = instance.instance_id.clone();
 
         tokio::spawn(async move {
             // Leer el formato actual desde los settings vivos del instance
             loop {
                 let formato = formato_rx.borrow().clone();
-                log::info!("{} Generando grafica, formato : {}", TAG, if formato == FormatoHora::AmPm { "ampm" } else { "24h" });
-                match generate_clock_image(&formato) {
+                let formato_fecha_actual = formato_fecha_rx.borrow().clone();
+                let language_actual = language_rx.borrow().clone();
+                //log::info!("{} Generando grafica, formato : {}", TAG, if formato == FormatoHora::AmPm { "ampm" } else { "24h" });
+                //log::info!("{} Formato de fecha actual: {}", TAG, formato_fecha_actual);
+                //log::info!("{} Idioma actual: {}", TAG, language_actual);
+                match generate_clock_image(&formato, &formato_fecha_actual, &language_actual) {
                     Ok(b64_image) => {
                         if let Some(inst) = openaction::get_instance(instance_id.clone()).await {
                             if let Err(e) = inst.set_image(Some(b64_image), None).await {
@@ -135,7 +154,15 @@ impl Action for InfoClockAction {
                 // Esperar lo que ocurra primero: cambio de formato O 10 segundos
                 tokio::select! {
                     _ = formato_rx.changed() => {
-                        log::info!("{} Formato cambiado, actualizando imagen...", TAG);
+                        //log::info!("{} Formato cambiado, actualizando imagen...", TAG);
+                        // continúa el loop inmediatamente
+                    }
+                    _ = formato_fecha_rx.changed() => {
+                        //log::info!("{} Formato de fecha cambiado, actualizando imagen...", TAG);
+                        // continúa el loop inmediatamente
+                    }
+                    _ = language_rx.changed() => {
+                        //log::info!("{} Idioma cambiado, actualizando imagen...", TAG);
                         // continúa el loop inmediatamente
                     }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
@@ -169,20 +196,37 @@ impl Action for InfoClockAction {
                 "ampm" => FormatoHora::AmPm,
                 _ => FormatoHora::Veinticuatro,
             };
-            log::info!("{} formato parseado: {}", TAG, fmt);
+            //log::info!("{} formato parseado: {}", TAG, fmt);
+        }
+
+        if let Some(fmt) = payload.get("formato_fecha").and_then(|v| v.as_str()) {
+            new_settings.formato_fecha = fmt.to_string();
+            //log::info!(">>> formato de fecha parseado: {}", fmt);
+        }
+        if let Some(language) = payload.get("language").and_then(|v| v.as_str()) {
+            new_settings.language = language.to_string();
+            //log::info!(">>> idioma parseado: {}", language);
         }
 
         // Notifica al loop inmediatamente
-        let send_result = self.formato_tx.send(new_settings.formato_hora.clone());
-        log::info!("{} watch send result: {:?}", TAG, send_result);
+        let _send_result = self.formato_tx.send(new_settings.formato_hora.clone());
+        //log::info!("{} watch send result: {:?}", TAG, send_result);
+
+        let _send_result = self.formato_fecha_tx.send(new_settings.formato_fecha.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
+
+        let _send_result = self.language_tx.send(new_settings.language.clone());
+        //log::info!(">>> watch send result: {:?}", send_result);
 
         // Persistir los settings actualizados para que el loop los lea
         instance.set_settings(&new_settings).await?;
 
         log::info!(
-            "Settings actualizados: texto='{}', formato='{}'",
+            "Settings actualizados: texto='{}', formato='{}', formato_fecha='{}', language='{}'",
             new_settings.mi_texto,
-            if new_settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" }
+            if new_settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" },
+            new_settings.formato_fecha,
+            new_settings.language
         );
 
         Ok(())

@@ -18,21 +18,6 @@ pub enum FormatoHora {
     AmPm,
 }
 
-/**
- * Obtiene el día de la semana en español
- */
-pub fn get_dayname_es() -> &'static str {
-    let now = Local::now();
-    match now.weekday() {
-        chrono::Weekday::Mon => "lunes",
-        chrono::Weekday::Tue => "martes",
-        chrono::Weekday::Wed => "miércoles",
-        chrono::Weekday::Thu => "jueves",
-        chrono::Weekday::Fri => "viernes",
-        chrono::Weekday::Sat => "sábado",
-        chrono::Weekday::Sun => "domingo",
-    }
-}
 
 pub fn get_dayname(lang: &str) -> String {
     let translations: Value = serde_json::from_str(TRANSLATIONS)

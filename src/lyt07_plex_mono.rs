@@ -151,10 +151,11 @@ impl Action for Lyt07PlexMonoAction {
         let _ = self.formato_tx.send(_settings.formato_hora.clone());
         let mut estilo_rx = self.estilo_tx.subscribe();
         let _estilo_inicial = self.estilo_tx.send(tema.clone());
-        let _ = self.formato_fecha_tx.send(_settings.formato_fecha.clone());
         let mut formato_fecha_rx = self.formato_fecha_tx.subscribe();
-        let _language_inicial = self.language_tx.send(_settings.language.clone());
+        let _ = self.formato_fecha_tx.send(_settings.formato_fecha.clone());
         let mut language_rx = self.language_tx.subscribe();
+        let _language_inicial = self.language_tx.send(_settings.language.clone());
+        
         let instance_id = instance.instance_id.clone();
         tokio::spawn(async move {
             loop {
@@ -226,9 +227,9 @@ impl Action for Lyt07PlexMonoAction {
             log::info!(">>> estilo parseado: {}", estilo);
         }
 
-        if let Some(fmt) = payload.get("formato_fecha").and_then(|v| v.as_str()) {
-            new_settings.formato_fecha = fmt.to_string();
-            //log::info!(">>> formato de fecha parseado: {}", fmt);
+        if let Some(fmhr) = payload.get("formato_fecha").and_then(|v| v.as_str()) {
+            new_settings.formato_fecha = fmhr.to_string();
+            //log::info!(">>> formato de fecha parseado: {}", fmhr);
         }
         if let Some(language) = payload.get("language").and_then(|v| v.as_str()) {
             new_settings.language = language.to_string();

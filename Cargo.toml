@@ -2,6 +2,10 @@
 name = "infobar_clock"
 version = "0.1.0"
 edition = "2024"
+description  = "Show the time on Stream Deck's infobar with different customizable designs"
+authors      = ["Alex Godinez <yo@alex-godinez.com>"]
+license      = "MIT"
+readme       = "README.md"
 
 [dependencies]
 openaction = "2.6"

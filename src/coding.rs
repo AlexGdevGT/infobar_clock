@@ -222,7 +222,7 @@ impl Action for CodingAction {
                 "ampm" => FormatoHora::AmPm,
                 _ => FormatoHora::Veinticuatro,
             };
-            log::info!(">>> formato parseado: {}", fmt);
+            //log::info!(">>> formato parseado: {}", fmt);
         }
         
         if let Some(fmt) = payload.get("formato_fecha").and_then(|v| v.as_str()) {
@@ -257,8 +257,11 @@ impl Action for CodingAction {
         instance.set_settings(&new_settings).await?;
 
         log::info!(
-            "Settings actualizados: formato='{}'",
-            if new_settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" }
+            "Settings actualizados: formatoHora='{}', formatoFecha='{}', estilo='{}', language='{}'",
+            if new_settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" },
+            new_settings.formato_fecha,
+            new_settings.estilo,
+            new_settings.language
         );
 
         Ok(())

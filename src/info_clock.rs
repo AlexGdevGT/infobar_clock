@@ -122,10 +122,11 @@ impl Action for InfoClockAction {
         let mut formato_rx = self.formato_tx.subscribe();
         // Inicializar con el formato guardado
         let _ = self.formato_tx.send(_settings.formato_hora.clone());
-        let _ = self.formato_fecha_tx.send(_settings.formato_fecha.clone());
         let mut formato_fecha_rx = self.formato_fecha_tx.subscribe();
-        let _language_inicial = self.language_tx.send(_settings.language.clone());
+        let _ = self.formato_fecha_tx.send(_settings.formato_fecha.clone());
         let mut language_rx = self.language_tx.subscribe();
+        let _language_inicial = self.language_tx.send(_settings.language.clone());
+        
         let instance_id = instance.instance_id.clone();
 
         tokio::spawn(async move {

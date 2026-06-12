@@ -1,12 +1,21 @@
 # CHANGELOG
 
-## [1.0.8] - ???
+## [1.0.8] - 2026-06-12
 
 ### Added
 
 - Weekdays in german, french, portuguese in file `translations.json`
 - Date format in coding, simple, plex mono
 - Weekday language in Simple, plex mono
+
+### Changed
+
+- Set to english UI in property inspector
+
+### Fixed
+
+- Some issues on retrieve and save settings
+
 
 ## [1.0.7] - 2026-05-26
 

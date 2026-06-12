@@ -155,11 +155,11 @@ impl Action for Lyt16VintageAction {
                 // Esperar lo que ocurra primero: cambio de formato O 10 segundos
                 tokio::select! {
                     _ = formato_rx.changed() => {
-                        log::info!("Formato cambiado, actualizando imagen...");
+                        //log::info!("Formato cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
                     _ = estilo_rx.changed() => {
-                        log::info!("Estilo cambiado, actualizando imagen...");
+                        //log::info!("Estilo cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
@@ -197,12 +197,12 @@ impl Action for Lyt16VintageAction {
         }
 
         // Notifica al loop inmediatamente
-        let send_result = self.formato_tx.send(new_settings.formato_hora.clone());
-        log::info!(">>> watch send result: {:?}", send_result);
+        let _send_result = self.formato_tx.send(new_settings.formato_hora.clone());
+        //log::info!(">>> watch send result: {:?}", _send_result);
 
         let tema:i8 = convert_style_to_theme(&new_settings.estilo);
-        let send_result = self.estilo_tx.send(tema.clone());
-        log::info!(">>> watch send result: {:?}", send_result);
+        let _send_result = self.estilo_tx.send(tema.clone());
+        //log::info!(">>> watch send result: {:?}", _send_result);
 
         // Persistir los settings actualizados para que el loop los lea
         instance.set_settings(&new_settings).await?;

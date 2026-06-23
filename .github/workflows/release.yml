@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 env:
   APP_NAME: infobar_clock
   PLUGIN_FOLDER: "com.ags.info_clock.sdPlugin"

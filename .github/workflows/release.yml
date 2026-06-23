@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  APP_NAME: infobar_clock
+  PLUGIN_FOLDER: "com.ags.info_clock.sdPlugin"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Compilar
+        run: cargo build --release
+
+      - name: Preparar paquete
+        run: |
+          mkdir -p dist/${PLUGIN_FOLDER}
+
+          cp target/release/${APP_NAME} dist/${PLUGIN_FOLDER}/
+
+          # Archivos extra
+          cp manifest.json dist/${PLUGIN_FOLDER}/
+          cp -r assets dist/${PLUGIN_FOLDER}/
+
+          zip -r ${APP_NAME}-${GITHUB_REF_NAME}.zip dist
+
+      - name: Crear Release
+        uses: softprops/action-gh-release@v2
+
+        with:
+          files: |
+            ${APP_NAME}-${GITHUB_REF_NAME}.zip

@@ -32,6 +32,9 @@ build:
     # Crear zip
     - zip -r ${APP_NAME}-${CI_COMMIT_TAG}.zip dist
 
+    # Guardar el ID del job para usarlo en la etapa de release
+    - echo "BUILD_JOB_ID=$CI_JOB_ID" > build.env
+
   artifacts:
     paths:
       - ${APP_NAME}-${CI_COMMIT_TAG}.zip
@@ -50,6 +53,7 @@ release:
 
   script:
     - echo "Creating release"
+    - echo "$BUILD_JOB_ID"
 
   release:
     tag_name: $CI_COMMIT_TAG
@@ -59,7 +63,7 @@ release:
     assets:
       links:
         - name: "${APP_NAME}-${CI_COMMIT_TAG}.zip"
-          url: "${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}/artifacts/file/${APP_NAME}-${CI_COMMIT_TAG}.zip"
+          url: "${CI_PROJECT_URL}/-/jobs/${BUILD_JOB_ID}/artifacts/file/${APP_NAME}-${CI_COMMIT_TAG}.zip"
 
   rules:
     - if: $CI_COMMIT_TAG

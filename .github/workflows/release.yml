@@ -11,6 +11,7 @@ permissions:
 env:
   APP_NAME: infobar_clock
   PLUGIN_FOLDER: "com.ags.info_clock.sdPlugin"
+  PACKAGE_NAME: "com.ags.info_clock.streamDeckPlugin"
 
 jobs:
   build:
@@ -36,11 +37,12 @@ jobs:
           cp manifest.json dist/${PLUGIN_FOLDER}/
           cp -r assets dist/${PLUGIN_FOLDER}/
 
-          zip -r ${APP_NAME}-${GITHUB_REF_NAME}.zip dist
+          zip -r ${APP_NAME}-${GITHUB_REF_NAME}.zip dist/${PLUGIN_FOLDER}
+          mv ${APP_NAME}-${GITHUB_REF_NAME}.zip ${PACKAGE_NAME}
 
       - name: Crear Release
         uses: softprops/action-gh-release@v2
 
         with:
           files: |
-            ${APP_NAME}-${GITHUB_REF_NAME}.zip
+            ${PACKAGE_NAME}

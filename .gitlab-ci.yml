@@ -30,7 +30,7 @@ build:
     - cp -r assets dist/$PLUGIN_FOLDER/
 
     # Crear zip
-    - zip -r ${APP_NAME}-${CI_COMMIT_TAG}.zip dist
+    - zip -r ${APP_NAME}-${CI_COMMIT_TAG}.zip dist/$PLUGIN_FOLDER
 
     # Guardar el ID del job para usarlo en la etapa de release
     - echo "BUILD_JOB_ID=$CI_JOB_ID" > build.env

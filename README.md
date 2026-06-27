@@ -1,7 +1,7 @@
 # Infobar Clock
 
 A collections of clocks for the infobar in Stream Deck Neo.  
-This plugin works with [OpenDeck](https://github.com/nekename/OpenDeck) software.   
+This plugin works with [OpenDeck](https://github.com/nekename/OpenDeck) software, from version 2.13.0, previous versions does not support infobar.   
 This clocks are inpired by the first version of evilbug [evilbug:ft/neo-infobar](https://github.com/evilbug/OpenDeck/tree/ft/neo-infobar) also some styles inspired from elgato software.
 
 ## Clocks Layouts
@@ -21,11 +21,11 @@ This clocks are inpired by the first version of evilbug [evilbug:ft/neo-infobar]
 
 ## Installation
 
-Install via OpenDeck pluging manager or manually in your plugins directory  
+Install via OpenDeck pluging manager or download lastest release and install manually in your plugins directory  
 > [!NOTE]
 > This plugin was designed and tested in linux only.
 
-Run the command to build de plugin
+From source code: run the command to build de plugin
 ```shell
 cargo build --release
 ```
@@ -43,8 +43,6 @@ cargo build --release && ./install.sh
 
 ## Usage
 
-Just drag and drop any item of the plugin in the infobar component then click it for set date format, style and other options in the property inpector.
+Just drag and drop any item of the plugin in the infobar component then click it for set date format, style and other options in the property inspector.
 
-## Credits
 
-Inspired by [evilbug:ft/neo-infobar](https://github.com/evilbug/OpenDeck/tree/ft/neo-infobar)  

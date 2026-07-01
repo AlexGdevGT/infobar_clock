@@ -29,21 +29,21 @@ pub struct Lyt16VintageAction {
     estilo_tx: Arc<watch::Sender<i8>>,
 }
 
-fn generate_clock_image(tema: i8,formato: &FormatoHora) -> Result<String, String> {
+fn generate_clock_image(tema: &i8,formato: &FormatoHora) -> Result<String, String> {
     let mut image = RgbaImage::new(248, 58);
 
     let mut fondo = Rgba([255, 255, 255, 255]);
     let mut text_color = Rgba([184, 192, 255, 255]);
-    if tema==THEME_BLUE {
+    if *tema==THEME_BLUE {
         fondo = Rgba([17, 34, 78, 255]);
         text_color = Rgba([184, 192, 255, 255]);
-    } else if tema==THEME_BROWN {
+    } else if *tema==THEME_BROWN {
         fondo = Rgba([71, 40, 11, 255]);
         text_color = Rgba([255, 255, 255, 255]);
-    } else if tema==THEME_GREEN {
+    } else if *tema==THEME_GREEN {
         fondo = Rgba([38, 54, 28, 255]);
         text_color = Rgba([255, 133, 133, 255]);
-    } else if tema==THEME_WHITE {
+    } else if *tema==THEME_WHITE {
         fondo = Rgba([255, 255, 255, 255]);
         text_color = Rgba([0, 0, 0, 255]);
     }
@@ -124,7 +124,7 @@ impl Action for Lyt16VintageAction {
             if _settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" },
             _settings.estilo
         );
-        let tema:i8 = convert_style_to_theme(&_settings.estilo);
+        let tema:i8 = convert_style_to_theme(&_settings.estilo.clone());
 		// Crear un receiver para este loop
         let mut formato_rx = self.formato_tx.subscribe();
         // Inicializar con el formato guardado
@@ -138,7 +138,7 @@ impl Action for Lyt16VintageAction {
 				let formato = formato_rx.borrow().clone();
                 let tema_actual = estilo_rx.borrow().clone();
                 log::info!("Generando imagen con formato: {:?} y tema: {}", if formato == FormatoHora::AmPm { "ampm" } else { "24h" }, tema_actual);
-                match generate_clock_image(tema_actual, &formato) {
+                match generate_clock_image(&tema_actual, &formato) {
                     Ok(b64_image) => {
                         if let Some(inst) = openaction::get_instance(instance_id.clone()).await {
                             if let Err(e) = inst.set_image(Some(b64_image), None).await {
@@ -172,6 +172,17 @@ impl Action for Lyt16VintageAction {
         Ok(())
     }
 
+    async fn will_disappear(
+        &self,
+        instance: &Instance,
+        _settings: &Self::Settings,
+    ) -> OpenActionResult<()> {
+        const TAG: &str = "[vin disappear]";
+        log::info!("{} will_disappear called", TAG);
+
+        Ok(())
+    }
+
 	async fn send_to_plugin(
         &self,
         instance: &Instance,
@@ -188,12 +199,12 @@ impl Action for Lyt16VintageAction {
                 "ampm" => FormatoHora::AmPm,
                 _ => FormatoHora::Veinticuatro,
             };
-            log::info!(">>> formato parseado: {}", fmt);
+            //log::info!(">>> formato parseado: {}", fmt);
         }
 
         if let Some(estilo) = payload.get("estilo").and_then(|v| v.as_str()) {
             new_settings.estilo = estilo.to_string();
-            log::info!(">>> estilo parseado: {}", estilo);
+            //log::info!(">>> estilo parseado: {}", estilo);
         }
 
         // Notifica al loop inmediatamente

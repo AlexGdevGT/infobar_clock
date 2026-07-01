@@ -35,7 +35,7 @@ pub struct Lyt01OrbiOutlineAction {
 impl Lyt01OrbiOutlineAction {
     pub fn new() -> Self {
         let (tx, _) = watch::channel(FormatoHora::default());
-        let (txs, _) = watch::channel(THEME_GREEN);
+        let (txs, _) = watch::channel(THEME_RED);
         Self {
             formato_tx: Arc::new(tx),
             estilo_tx: Arc::new(txs),
@@ -132,7 +132,7 @@ fn convert_style_to_theme(estilo: &str) -> i8 {
         "red" => THEME_RED,
         "white" => THEME_WHITE,
         "black" => THEME_BLACK,
-        _ => THEME_GREEN, // default to green
+        _ => THEME_RED, // default to red
     }
 }
 
@@ -148,7 +148,7 @@ impl Action for Lyt01OrbiOutlineAction {
     ) -> OpenActionResult<()> {
         log::info!("-- lyt01_orbi_outline started --");
 
-        let tema:i8 = convert_style_to_theme(&_settings.estilo);
+        let tema:i8 = convert_style_to_theme(&_settings.estilo.clone());
         log::info!("{} Tema seleccionado: {} {}, formato: {}", TAG, tema, _settings.estilo, if _settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" });
 
         // Crear un receiver para este loop
@@ -215,12 +215,12 @@ impl Action for Lyt01OrbiOutlineAction {
                 "ampm" => FormatoHora::AmPm,
                 _ => FormatoHora::Veinticuatro,
             };
-            log::info!(">>> formato parseado: {}", fmt);
+            //log::info!(">>> formato parseado: {}", fmt);
         }
 
         if let Some(estilo) = payload.get("estilo").and_then(|v| v.as_str()) {
             new_settings.estilo = estilo.to_string();
-            log::info!(">>> estilo parseado: {}", estilo);
+            //log::info!(">>> estilo parseado: {}", estilo);
         }
 
         // Notifica al loop inmediatamente

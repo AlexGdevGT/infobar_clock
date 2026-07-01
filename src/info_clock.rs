@@ -116,7 +116,7 @@ impl Action for InfoClockAction {
         _settings: &Self::Settings,
     ) -> OpenActionResult<()> {
         log::info!("info_clock started");
-        //log::info!("Formato inicial: {}", if _settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" });
+        log::info!("Formato inicial: {}", if _settings.formato_hora == FormatoHora::AmPm { "ampm" } else { "24h" });
         
         // Crear un receiver para este loop
         let mut formato_rx = self.formato_tx.subscribe();
@@ -197,21 +197,21 @@ impl Action for InfoClockAction {
                 "ampm" => FormatoHora::AmPm,
                 _ => FormatoHora::Veinticuatro,
             };
-            //log::info!("{} formato parseado: {}", TAG, fmt);
+            log::info!("{} formato parseado: {}", TAG, fmt);
         }
 
         if let Some(fmt) = payload.get("formato_fecha").and_then(|v| v.as_str()) {
             new_settings.formato_fecha = fmt.to_string();
-            //log::info!(">>> formato de fecha parseado: {}", fmt);
+            log::info!(">>> formato de fecha parseado: {}", fmt);
         }
         if let Some(language) = payload.get("language").and_then(|v| v.as_str()) {
             new_settings.language = language.to_string();
-            //log::info!(">>> idioma parseado: {}", language);
+            log::info!(">>> idioma parseado: {}", language);
         }
 
         // Notifica al loop inmediatamente
         let _send_result = self.formato_tx.send(new_settings.formato_hora.clone());
-        //log::info!("{} watch send result: {:?}", TAG, send_result);
+        log::info!("{} watch send result: {:?}", TAG, _send_result);
 
         let _send_result = self.formato_fecha_tx.send(new_settings.formato_fecha.clone());
         //log::info!(">>> watch send result: {:?}", send_result);

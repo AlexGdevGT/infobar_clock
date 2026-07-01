@@ -114,14 +114,14 @@ fn convert_style_to_theme(estilo: &str) -> i8 {
         "yellow" => THEME_YELLOW,
         "black" => THEME_BLACK,
         "white" => THEME_WHITE,
-        _ => THEME_YELLOW, // default to night
+        _ => THEME_BLACK, // default to night
     }
 }
 
 impl Lyt07PlexMonoAction {
     pub fn new() -> Self {
         let (tx, _) = watch::channel(FormatoHora::default());
-        let (txs, _) = watch::channel(THEME_YELLOW);
+        let (txs, _) = watch::channel(THEME_BLACK);
         let (txff, _) = watch::channel::<String>("dfddmmyyyy".into());
         let (txl, _) = watch::channel::<String>("es".into());
         Self {
@@ -179,19 +179,19 @@ impl Action for Lyt07PlexMonoAction {
                 // Esperar lo que ocurra primero: cambio de formato O 10 segundos
                 tokio::select! {
                     _ = formato_rx.changed() => {
-                        log::info!("Formato cambiado, actualizando imagen...");
+                        //log::info!("Formato cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
                     _ = estilo_rx.changed() => {
-                        log::info!("Estilo cambiado, actualizando imagen...");
+                        //log::info!("Estilo cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
                     _ = formato_fecha_rx.changed() => {
-                        log::info!("Formato de fecha cambiado, actualizando imagen...");
+                        //log::info!("Formato de fecha cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
                     _ = language_rx.changed() => {
-                        log::info!("Idioma cambiado, actualizando imagen...");
+                        //log::info!("Idioma cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {

@@ -15,7 +15,8 @@ build:
 
   before_script:
     - apt-get update
-    - apt-get install -y zip
+    - apt-get install -y zip gcc-mingw-w64
+    - rustup target add x86_64-pc-windows-gnu
 
   script:
     - cargo build --release
@@ -28,6 +29,10 @@ build:
     # Archivos extra
     - cp manifest.json dist/$PLUGIN_FOLDER/
     - cp -r assets dist/$PLUGIN_FOLDER/
+
+    # Windows
+    - cargo build --release --target x86_64-pc-windows-gnu
+    - cp target/x86_64-pc-windows-gnu/release/$APP_NAME.exe dist/$PLUGIN_FOLDER/info_clock-x86_64-pc-windows-msvc.exe
 
     # Crear zip
     - zip -r ${APP_NAME}-${CI_COMMIT_TAG}.zip dist/$PLUGIN_FOLDER

@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [1.0.9] - 
+
+### Fixed
+
+- Set default theme red to orbi outline layout
+- Set default theme black to plex mono layout
+
 ## [1.0.8] - 2026-06-12
 
 ### Added

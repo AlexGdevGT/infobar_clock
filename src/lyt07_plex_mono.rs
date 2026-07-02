@@ -8,7 +8,7 @@ use base64::{Engine as _, engine::general_purpose};
 use chrono::{Local};
 use std::sync::Arc;
 
-use tokio::sync::watch;
+use tokio::sync::{broadcast, watch};
 use crate::utils::FormatoHora;
 use crate::utils::get_dayname;
 
@@ -31,6 +31,7 @@ pub struct Lyt07PlexMonoAction {
     estilo_tx: Arc<watch::Sender<i8>>,
     formato_fecha_tx: Arc<watch::Sender<String>>,
 	language_tx: Arc<watch::Sender<String>>,
+    shutdown_tx: Arc<broadcast::Sender<()>>,
 }
 
 fn generate_clock_image(tema: i8,formato: &FormatoHora, formato_fecha: &str, language: &str) -> Result<String, String> {
@@ -124,11 +125,13 @@ impl Lyt07PlexMonoAction {
         let (txs, _) = watch::channel(THEME_BLACK);
         let (txff, _) = watch::channel::<String>("dfddmmyyyy".into());
         let (txl, _) = watch::channel::<String>("es".into());
+        let (shutdown_tx, _) = broadcast::channel(1);
         Self {
             formato_tx: Arc::new(tx),
             estilo_tx: Arc::new(txs),
             formato_fecha_tx: Arc::new(txff),
             language_tx: Arc::new(txl),
+            shutdown_tx: Arc::new(shutdown_tx),
         }
     }
 }
@@ -155,6 +158,7 @@ impl Action for Lyt07PlexMonoAction {
         let _ = self.formato_fecha_tx.send(_settings.formato_fecha.clone());
         let mut language_rx = self.language_tx.subscribe();
         let _language_inicial = self.language_tx.send(_settings.language.clone());
+        let mut shutdown_rx = self.shutdown_tx.subscribe();
         
         let instance_id = instance.instance_id.clone();
         tokio::spawn(async move {
@@ -194,12 +198,24 @@ impl Action for Lyt07PlexMonoAction {
                         //log::info!("Idioma cambiado, actualizando imagen...");
                         // continúa el loop inmediatamente
                     }
+                    _ = shutdown_rx.recv() => {
+                        break;
+                    }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
                         // continúa el loop por el tick normal
                     }
                 }
             }
         });
+        Ok(())
+    }
+
+    async fn will_disappear(
+        &self,
+        _instance: &Instance,
+        _settings: &Self::Settings,
+    ) -> OpenActionResult<()> {
+        let _ = self.shutdown_tx.send(());
         Ok(())
     }
 

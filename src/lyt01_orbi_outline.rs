@@ -9,7 +9,7 @@ use std::sync::Arc;
 use openaction::*;
 use serde::{Deserialize, Serialize};
 
-use tokio::sync::watch;
+use tokio::sync::{broadcast, watch};
 use crate::utils::FormatoHora;
 use crate::utils::draw_text_with_outline;
 
@@ -30,15 +30,18 @@ pub struct Lyt01OrbiOutlineSettings {
 pub struct Lyt01OrbiOutlineAction {
     formato_tx: Arc<watch::Sender<FormatoHora>>,
     estilo_tx: Arc<watch::Sender<i8>>,
+    shutdown_tx: Arc<broadcast::Sender<()>>,
 }
 
 impl Lyt01OrbiOutlineAction {
     pub fn new() -> Self {
         let (tx, _) = watch::channel(FormatoHora::default());
         let (txs, _) = watch::channel(THEME_RED);
+        let (shutdown_tx, _) = broadcast::channel(1);
         Self {
             formato_tx: Arc::new(tx),
             estilo_tx: Arc::new(txs),
+            shutdown_tx: Arc::new(shutdown_tx),
         }
     }
 }
@@ -157,6 +160,7 @@ impl Action for Lyt01OrbiOutlineAction {
         let _ = self.formato_tx.send(_settings.formato_hora.clone());
         let mut estilo_rx = self.estilo_tx.subscribe();
         let _ = self.estilo_tx.send(tema.clone());
+        let mut shutdown_rx = self.shutdown_tx.subscribe();
 
         let instance_id = instance.instance_id.clone();
         
@@ -189,6 +193,9 @@ impl Action for Lyt01OrbiOutlineAction {
                         //log::info!("{} Estilo cambiado, actualizando imagen...", TAG);
                         // continúa el loop inmediatamente
                     }
+                    _ = shutdown_rx.recv() => {
+                        break;
+                    }
                     _ = tokio::time::sleep(std::time::Duration::from_secs(10)) => {
                         // continúa el loop por el tick normal
                     }
@@ -196,6 +203,15 @@ impl Action for Lyt01OrbiOutlineAction {
             }
         });
         
+        Ok(())
+    }
+
+    async fn will_disappear(
+        &self,
+        _instance: &Instance,
+        _settings: &Self::Settings,
+    ) -> OpenActionResult<()> {
+        let _ = self.shutdown_tx.send(());
         Ok(())
     }
 

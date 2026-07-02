@@ -1,11 +1,12 @@
 # CHANGELOG
 
-## [1.0.9] - 
+## [1.0.9] - 2026-07-01
 
 ### Fixed
 
 - Set default theme red to orbi outline layout
 - Set default theme black to plex mono layout
+- Problem with loop, when delete the clock layout the loop still alive, now is deleted in `will_disappear`
 
 ## [1.0.8] - 2026-06-12
 

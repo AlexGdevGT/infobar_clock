@@ -75,6 +75,7 @@ fn generate_clock_image(formato: &FormatoHora, formato_fecha: &str, language: &s
     let date_str = match formato_fecha {
         "dfddmmyyyy" => now.format("%d/%m/%Y").to_string(),
         "dfmmddyyyy" => now.format("%m/%d/%Y").to_string(),
+        "dfyyyymmdd" => now.format("%Y/%m/%d").to_string(),
         _ => now.format("%d/%m/%Y").to_string(),
     };
 

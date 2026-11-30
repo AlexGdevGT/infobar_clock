@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [1.0.10] - 2026-11-23
+
+### Added
+
+- Date format YYYY/MM/DD in simple and plex mono
+
 ## [1.0.9] - 2026-07-01
 
 ### Fixed

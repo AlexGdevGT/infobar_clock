@@ -1,7 +1,7 @@
 [package]
 name = "infobar_clock"
-version = "0.1.0"
-edition = "2024"
+version = "1.1.0"
+edition = "2026"
 description  = "Show the time on Stream Deck's infobar with different customizable designs"
 authors      = ["Alex Godinez <yo@alex-godinez.com>"]
 license      = "MIT"
@@ -20,3 +20,4 @@ ab_glyph = "0.2"
 base64 = "0.22"
 tokio = { version = "1.48", features = ["full"] }
 async-trait = "0.1"
+rand = "0.8"

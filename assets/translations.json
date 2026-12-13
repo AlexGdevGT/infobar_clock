@@ -6,7 +6,11 @@
         "Thu": "jueves",
         "Fri": "viernes",
         "Sat": "sábado",
-        "Sun": "domingo"
+        "Sun": "domingo",
+        "days": "días",
+        "hours": "horas",
+        "minutes": "min",
+        "seconds": "segundos"
     },
     "en": {
         "Mon": "monday",
@@ -15,7 +19,11 @@
         "Thu": "thursday",
         "Fri": "friday",
         "Sat": "saturday",
-        "Sun": "sunday"
+        "Sun": "sunday",
+        "days": "days",
+        "hours": "hours",
+        "minutes": "min",
+        "seconds": "seconds"
     },
     "it": {
         "Mon": "lunedì",
@@ -24,7 +32,11 @@
         "Thu": "giovedì",
         "Fri": "venerdì",
         "Sat": "sabato",
-        "Sun": "domenica"
+        "Sun": "domenica",
+        "days": "giorni",
+        "hours": "ore",
+        "minutes": "min",
+        "seconds": "secondi"
     },
     "de": {
         "Mon": "montag",
@@ -33,7 +45,11 @@
         "Thu": "donnerstag",
         "Fri": "freitag",
         "Sat": "samstag",
-        "Sun": "sonntag"
+        "Sun": "sonntag",
+        "days": "tage",
+        "hours": "stunden",
+        "minutes": "min",
+        "seconds": "sekunden"
     },
     "fr": {
         "Mon": "lundi",
@@ -42,7 +58,11 @@
         "Thu": "jeudi",
         "Fri": "vendredi",
         "Sat": "samedi",
-        "Sun": "dimanche"
+        "Sun": "dimanche",
+        "days": "jours",
+        "hours": "heures",
+        "minutes": "min",
+        "seconds": "secondes"
     },
     "pt": {
         "Mon": "segunda-feira",
@@ -51,7 +71,11 @@
         "Thu": "quinta-feira",
         "Fri": "sexta-feira",
         "Sat": "sábado",
-        "Sun": "domingo"
+        "Sun": "domingo",
+        "days": "dias",
+        "hours": "horas",
+        "minutes": "min",
+        "seconds": "segundos"
     }
     
 }

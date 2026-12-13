@@ -42,6 +42,17 @@ pub fn get_dayname(lang: &str) -> String {
         .to_string()
 }
 
+pub fn tex_translations(lang: &str, key: &str) -> String {
+    let translations: Value = serde_json::from_str(TRANSLATIONS)
+        .expect("Error al parsear translations.json");
+
+    translations[lang][key]
+        .as_str()
+        .or_else(|| translations["en"][key].as_str())
+        .unwrap_or(key)
+        .to_string()
+}
+
 /**
  * Dibuja texto con outline en las letras
  */

@@ -1,7 +1,7 @@
 {
   "Name": "Info Clock",
   "Author": "Alex Godinez",
-  "Version": "1.0.10",
+  "Version": "1.1.0",
   "Description": "Show the time on Stream Deck's infobar with different customizable designs.",
   "Icon": "assets/icons/info_clock",
   "Category":"Info Clock",
@@ -65,6 +65,16 @@
       "SupportedInMultiActions": false,
 			"Tooltip": "Clock Coding",
       "PropertyInspectorPath": "assets/propertyInspector/coding.html"
+    },
+    {
+      "Name": "Countdown Christmas",
+      "UUID": "com.ags.info_clock.cd_christmas",
+      "Icon": "assets/icons/info_clock",
+      "States": [{ "Image": "actionDefaultImage" }],
+      "Controllers": ["Infobar"],
+      "SupportedInMultiActions": false,
+			"Tooltip": "Countdown Christmas",
+      "PropertyInspectorPath": "assets/propertyInspector/cd_christmas.html"
     }
   ],
   "OS": [

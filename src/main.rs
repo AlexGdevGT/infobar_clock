@@ -5,6 +5,7 @@ mod lyt05_landscapes;
 mod lyt07_plex_mono;
 mod lyt16_vintage;
 mod coding;
+mod cd_christmas;
 use openaction::*;
 
 struct GlobalEventHandler;
@@ -46,5 +47,6 @@ async fn main() -> OpenActionResult<()> {
 	register_action(lyt07_plex_mono::Lyt07PlexMonoAction::new()).await;
 	register_action(lyt16_vintage::Lyt16VintageAction::new()).await;
 	register_action(coding::CodingAction::new()).await;
+	register_action(cd_christmas::CDChristmasAction::new()).await;
 	run(std::env::args().collect()).await
 }

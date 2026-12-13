@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Configuración de Reloj</title>
+    <link rel="stylesheet" href="sdpi.css" />
+</head>
+<body>
+
+    <div class="sdpi-item">
+        <div class="sdpi-item-details">Countdown Christmas - Info clock</div>
+    </div>
+
+    <div class="sdpi-wrapper">
+		<div class="sdpi-item" type="select">
+			<div class="sdpi-item-label">Language</div>
+			<select class="sdpi-item-value select" id="language" onchange="enviarAlPlugin()">
+				<option value="en">English</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+				<option value="it">Italian</option>
+                <option value="pt">Portuguese</option>
+                <option value="es">Spanish</option>
+			</select>
+		</div>
+	</div>
+
+    <script>
+        var websocket = null;
+        var pluginUUID = null;
+        var actionContext = null;
+
+        function connectElgatoStreamDeckSocket(inPort, inUUID, inRegisterEvent, inInfo, inActionInfo) {
+            pluginUUID = inUUID;
+            var actionInfo = JSON.parse(inActionInfo);
+            actionContext = actionInfo.context;
+
+            console.log("connectElgato inicio " + pluginUUID);
+            websocket = new WebSocket('ws://localhost:' + inPort);
+            
+            websocket.onopen = function() {
+                var json = { event: inRegisterEvent, uuid: inUUID };
+                websocket.send(JSON.stringify(json));
+                console.log("connectElgato iniciando conexion " + pluginUUID);
+                if (actionInfo === undefined) {
+                    actionInfo = JSON.parse(inActionInfo);
+                } 
+
+                // Cargar settings guardados al conectar
+                if (actionInfo.payload && actionInfo.payload.settings) { // inActionInfo
+                    var actionInfo = JSON.parse(inActionInfo);
+                    var settings = actionInfo.payload && actionInfo.payload.settings;
+                    if (settings) {
+                        
+                        if (settings.language) {
+                            var select = document.getElementById('language');
+                            if (select) select.value = settings.language;
+                        }
+                    }
+                }
+            };
+        }
+
+        function enviarAlPlugin() {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
+
+            const languageSeleccionado = document.getElementById('language').value;
+
+            const payload = {
+                event: "sendToPlugin",
+                action: "com.ags.info_clock.cd_christmas",
+                context: actionContext,
+                payload: {
+                    "language": languageSeleccionado
+                }
+            };
+            websocket.send(JSON.stringify(payload));
+        }
+    </script>
+</body>
+</html>

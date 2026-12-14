@@ -8,7 +8,7 @@
 <body>
 
     <div class="sdpi-item">
-        <div class="sdpi-item-details">Countdown Christmas - Info clock</div>
+        <div class="sdpi-item-details">Countdown to Christmas - Info clock</div>
     </div>
 
     <div class="sdpi-wrapper">
@@ -23,7 +23,18 @@
                 <option value="es">Spanish</option>
 			</select>
 		</div>
+
+        <div class="sdpi-item" type="select">
+			<div class="sdpi-item-label">Theme</div>
+			<select class="sdpi-item-value select" id="theme" onchange="enviarAlPlugin()">
+				<option value="red">Red</option>
+                <option value="green">Green</option>
+                <option value="blue">Blue</option>
+			</select>
+		</div>
+
 	</div>
+    
 
     <script>
         var websocket = null;
@@ -56,6 +67,10 @@
                             var select = document.getElementById('language');
                             if (select) select.value = settings.language;
                         }
+                        if (settings.theme) {
+                            var select = document.getElementById('theme');
+                            if (select) select.value = settings.theme;
+                        }
                     }
                 }
             };
@@ -65,13 +80,15 @@
             if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
 
             const languageSeleccionado = document.getElementById('language').value;
+            const themeSeleccionado = document.getElementById('theme').value;
 
             const payload = {
                 event: "sendToPlugin",
                 action: "com.ags.info_clock.cd_christmas",
                 context: actionContext,
                 payload: {
-                    "language": languageSeleccionado
+                    "language": languageSeleccionado,
+                    "theme": themeSeleccionado
                 }
             };
             websocket.send(JSON.stringify(payload));

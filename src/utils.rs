@@ -1,5 +1,5 @@
 use chrono::{Datelike, Local};
-use ab_glyph::{FontRef, PxScale};
+use ab_glyph::{Font, FontRef, PxScale, ScaleFont};
 use imageproc::drawing::draw_text_mut;
 use image::{ImageBuffer, Rgba};
 use serde::{Deserialize, Serialize};
@@ -77,4 +77,12 @@ pub fn draw_text_with_outline(
 
     // Luego dibuja el texto principal encima
     draw_text_mut(img, text_color, x, y, scale, font, text);
+}
+
+/**
+ * Mide el ancho del texto en píxeles usando la fuente y escala proporcionadas
+ */
+pub fn medir_texto(font: &FontRef, scale: PxScale, texto: &str) -> f32 {
+    let scaled = font.as_scaled(scale);
+    texto.chars().map(|c| scaled.h_advance(font.glyph_id(c))).sum()
 }

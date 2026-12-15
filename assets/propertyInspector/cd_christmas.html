@@ -62,7 +62,6 @@
                     var actionInfo = JSON.parse(inActionInfo);
                     var settings = actionInfo.payload && actionInfo.payload.settings;
                     if (settings) {
-                        
                         if (settings.language) {
                             var select = document.getElementById('language');
                             if (select) select.value = settings.language;

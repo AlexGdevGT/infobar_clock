@@ -6,19 +6,20 @@ The clocks are inspired by the first version of evilbug [evilbug:ft/neo-infobar]
 
 ## Clocks Layouts
 
-- Simple  
+- **Simple**  
   ![simple](screenshoots/simple.png)
-- Orbi Outline  
+- **Orbi Outline**  
   ![black](screenshoots/orbiout_black.png)  ![green](screenshoots/orbiout_green.png)  ![red](screenshoots/orbiout_red.png)  ![white](screenshoots/orbiout_white.png)
-- Landscapes  
+- **Landscapes**  
   ![autumn](screenshoots/landscape_autumn.png)  ![beach](screenshoots/landscape_beach.png)  ![nigh](screenshoots/landscape_night.png)  ![nat1](screenshoots/landscape_nature1.png)  ![nat2](screenshoots/landscape_nature2.png)
-- Plex Mono  
+- **Plex Mono**  
   ![black](screenshoots/plexmono_black.png)  ![yellow](screenshoots/plexmono_yellow.png)  ![white](screenshoots/plexmono_white.png)
-- Vintage  
+- **Vintage**  
   ![blue](screenshoots/vintage_blue.png)  ![bown](screenshoots/vintage_brown.png)  ![green](screenshoots/vintage_green.png)  ![white](screenshoots/vintage_white.png)  
-- Coding  
+- **Coding**  
   ![dark](screenshoots/coding_dark.png)  ![solarized](screenshoots/coding_solarized.png)  ![light](screenshoots/coding_light.png)
-- Countdown to Christmas  
+- **Countdown to Christmas**  
+  It shows a countdown to christmas separted by days, hours and minutes, also shows an animated snow   
   ![cdchxred](screenshoots/cd_christmas_red.png)  ![cdchxgreen](screenshoots/cd_christmas_green.png)  ![cdchxblue](screenshoots/cd_christmas_blue.png)
 
 ## Installation
@@ -68,6 +69,10 @@ cargo build --release && ./install.sh
 
 Just drag and drop any item of the plugin into the infobar component then click it for set date format, style and other options in the property inspector.
 
-## Sponsor my project
+## ❤️ Support This Project
+
+If you find this project useful, consider sponsoring its development. Your support helps me dedicate more time to maintenance, improvements, and new features.  
+
+Every contribution, no matter how small, is greatly appreciated. Thank you for supporting open source!  
 
 ☕ https://ko-fi.com/alexgdev 

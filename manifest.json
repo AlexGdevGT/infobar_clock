@@ -73,7 +73,7 @@
       "States": [{ "Image": "actionDefaultImage" }],
       "Controllers": ["Infobar"],
       "SupportedInMultiActions": false,
-			"Tooltip": "Countdown Christmas",
+			"Tooltip": "Countdown to Christmas",
       "PropertyInspectorPath": "assets/propertyInspector/cd_christmas.html"
     }
   ],

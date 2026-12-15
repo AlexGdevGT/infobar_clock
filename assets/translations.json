@@ -10,7 +10,8 @@
         "days": "días",
         "hours": "horas",
         "minutes": "min",
-        "seconds": "segundos"
+        "seconds": "segundos",
+        "chrxmsg": "Feliz Navidad!"
     },
     "en": {
         "Mon": "monday",
@@ -23,7 +24,8 @@
         "days": "days",
         "hours": "hours",
         "minutes": "min",
-        "seconds": "seconds"
+        "seconds": "seconds",
+        "chrxmsg": "Merry Christmas!"
     },
     "it": {
         "Mon": "lunedì",
@@ -36,7 +38,8 @@
         "days": "giorni",
         "hours": "ore",
         "minutes": "min",
-        "seconds": "secondi"
+        "seconds": "secondi",
+        "chrxmsg": "Buon Natale!"
     },
     "de": {
         "Mon": "montag",
@@ -49,7 +52,8 @@
         "days": "tage",
         "hours": "stunden",
         "minutes": "min",
-        "seconds": "sekunden"
+        "seconds": "sekunden",
+        "chrxmsg": "Frohe Weihnachten!"
     },
     "fr": {
         "Mon": "lundi",
@@ -62,7 +66,8 @@
         "days": "jours",
         "hours": "heures",
         "minutes": "min",
-        "seconds": "secondes"
+        "seconds": "secondes",
+        "chrxmsg": "Joyeux Noel!"
     },
     "pt": {
         "Mon": "segunda-feira",
@@ -75,7 +80,8 @@
         "days": "dias",
         "hours": "horas",
         "minutes": "min",
-        "seconds": "segundos"
+        "seconds": "segundos",
+        "chrxmsg": "Feliz Natal!"
     }
     
 }

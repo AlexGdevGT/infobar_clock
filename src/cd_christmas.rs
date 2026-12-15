@@ -101,6 +101,7 @@ struct Running {
 #[derive(Serialize, Deserialize, Default, Clone)]
 #[serde(default)]
 pub struct CDChristmasSettings {
+    #[serde(flatten)]
     pub config: Config,
 }
 
@@ -167,13 +168,17 @@ fn render_base(language: &str, theme: &str) -> Result<RgbaImage, String> {
             set_christmas_date(christmas_date2);
             set_refresh_secs(10);
         } else {
-            let msg = "Merry Christmas!";
-            let msg_scale = PxScale::from(24_f32 * 1.333_f32);
+            let msg = tex_translations(language, "chrxmsg");
+            let mut msg_scale = PxScale::from(24_f32 * 1.333_f32);
             let img_ancho = image.width() as f32;
-            let texto_ancho = medir_texto(&font2, msg_scale, msg);
+            let mut texto_ancho = medir_texto(&font2, msg_scale, &msg);
+            if texto_ancho > WIDTH as f32 {
+                msg_scale = PxScale::from(20_f32 * 1.333_f32);
+                texto_ancho = medir_texto(&font2, msg_scale, &msg);
+            }
             let x_msg = ((img_ancho - texto_ancho) / 2.0) as i32;
             set_refresh_secs(60);
-            draw_text_mut(&mut image, text_color, x_msg, 9, msg_scale, &font2, msg);
+            draw_text_mut(&mut image, text_color, x_msg, 12, msg_scale, &font2, &msg);
         }
 	} else if diff.num_seconds() < 60 {
         let seconds_str = format!("{:02}", diff.num_seconds());
@@ -334,6 +339,7 @@ impl Action for CDChristmasAction {
 
         if let Some(theme) = payload.get("theme").and_then(|v| v.as_str()) {
             new_settings.config.theme = theme.to_string();
+            //log::info!(">>> tema parseado: {}", theme);
         }
 
         if let Some(r) = self.running.lock().unwrap().get(&instance.instance_id) {
@@ -344,8 +350,8 @@ impl Action for CDChristmasAction {
         instance.set_settings(&new_settings).await?;
 
         //log::info!(
-        //    "Settings actualizados: language='{}'",
-        //    new_settings.config.language
+        //    "Settings actualizados: language='{}', theme='{}'",
+        //    new_settings.config.language, new_settings.config.theme
         //);
 
         Ok(())

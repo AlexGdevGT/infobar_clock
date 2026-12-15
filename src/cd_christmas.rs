@@ -5,12 +5,12 @@ use imageproc::drawing::draw_text_mut;
 use imageproc::drawing::draw_filled_circle_mut;
 use ab_glyph::{FontRef, PxScale};
 use base64::{Engine as _, engine::general_purpose};
-use chrono::{Local, NaiveDate, TimeZone};
+use chrono::{Local, Months, NaiveDate, NaiveDateTime, TimeZone};
 use tokio::sync::{ watch};
 use rand::{Rng, SeedableRng, rngs::StdRng};
 use std::time::{Duration, Instant};
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Mutex, LazyLock};
 use tokio::task::JoinHandle;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -21,6 +21,14 @@ const TAG: &str = "[CDChristmas]";
 const WIDTH: u32 = 248;
 const HEIGHT: u32 = 58;
 static REFRESH_SECS: AtomicU64 = AtomicU64::new(10);
+
+static CHRISTMAS_DATE: LazyLock<Mutex<NaiveDateTime>> = LazyLock::new(|| {
+    Mutex::new(
+        NaiveDate::from_ymd_opt(2026, 12, 25)
+            .and_then(|d| d.and_hms_opt(0,0, 0))
+            .expect("invalid christmas date"),
+    )
+});
 
 struct Copo {
     x_base: f32,   // posición horizontal central
@@ -108,17 +116,14 @@ impl CDChristmasAction {
 
 fn config_or_default(c: &Config) -> Config {
     Config {
-        language: if c.language.is_empty() { "es".into() } else { c.language.clone() },
+        language: if c.language.is_empty() { "en".into() } else { c.language.clone() },
         theme: if c.theme.is_empty() { "red".into() } else { c.theme.clone() },
     }
 }
 
 fn render_base(language: &str, theme: &str) -> Result<RgbaImage, String> {
     let mut image = RgbaImage::new(WIDTH, HEIGHT);
-    let christmas_date = NaiveDate::from_ymd_opt(2026, 12, 13)
-        .and_then(|date| date.and_hms_opt(21, 59, 0))
-        .ok_or_else(|| "Invalid Christmas date".to_string())?;
-    let christmas_date = Local.from_local_datetime(&christmas_date).single()
+    let christmas_date_dt = Local.from_local_datetime(&christmas_date()).single()
         .ok_or_else(|| "Could not resolve Christmas date in local timezone".to_string())?;
 	let mut text_color = Rgba([248, 210, 106, 255]);
 	let mut text_color_keys = Rgba([246, 211, 35, 255]);
@@ -150,20 +155,26 @@ fn render_base(language: &str, theme: &str) -> Result<RgbaImage, String> {
 
     // Get current time and date
     let now = Local::now();
-	let diff = christmas_date - now;
+	let diff = christmas_date_dt - now;
 
 	let time_scale = PxScale::from(28_f32 * 1.333_f32);
 	let name_time_scale = PxScale::from(14_f32 * 1.333_f32);
-
+    
 	if diff.num_seconds() < 0 {
-        let msg = "Merry Christmas!";
-        let msg_scale = PxScale::from(24_f32 * 1.333_f32);
-        let img_ancho = image.width() as f32;
-        let texto_ancho = medir_texto(&font2, msg_scale, msg);
-        let x_msg = ((img_ancho - texto_ancho) / 2.0) as i32;
-        set_refresh_secs(60);
-		draw_text_mut(&mut image, text_color, x_msg, 9, msg_scale, &font2, msg);
-
+        if diff.num_days() < -5 {
+            let christmas_date2 = christmas_date().checked_add_months(Months::new(12))
+                .ok_or_else(|| "Invalid Christmas date".to_string())?;
+            set_christmas_date(christmas_date2);
+            set_refresh_secs(10);
+        } else {
+            let msg = "Merry Christmas!";
+            let msg_scale = PxScale::from(24_f32 * 1.333_f32);
+            let img_ancho = image.width() as f32;
+            let texto_ancho = medir_texto(&font2, msg_scale, msg);
+            let x_msg = ((img_ancho - texto_ancho) / 2.0) as i32;
+            set_refresh_secs(60);
+            draw_text_mut(&mut image, text_color, x_msg, 9, msg_scale, &font2, msg);
+        }
 	} else if diff.num_seconds() < 60 {
         let seconds_str = format!("{:02}", diff.num_seconds());
         let msg_scale = PxScale::from(34_f32 * 1.333_f32);
@@ -186,8 +197,9 @@ fn render_base(language: &str, theme: &str) -> Result<RgbaImage, String> {
 		let key_mins = tex_translations(language, "minutes");
 
 		// Draw time (left side, vertically centered, larger font)
-		draw_text_mut(&mut image, text_color, 35, 4, time_scale, &font2, &day_str);
-		draw_text_mut(&mut image, text_color_keys, 36, 36, name_time_scale, &font, &key_days);
+        let x_days: i32 = if days > 99 { 12 } else { 35 };
+		draw_text_mut(&mut image, text_color, x_days, 4, time_scale, &font2, &day_str);
+		draw_text_mut(&mut image, text_color_keys, &x_days + 1, 36, name_time_scale, &font, &key_days);
 
 		draw_text_mut(&mut image, text_color, 100, 4, time_scale, &font2, &hours_str);
 		draw_text_mut(&mut image, text_color_keys, 101, 36, name_time_scale, &font, &key_hours);
@@ -218,6 +230,14 @@ pub fn refresh_secs() -> u64 {
     REFRESH_SECS.load(Ordering::Relaxed)
 }
 
+pub fn christmas_date() -> NaiveDateTime {
+    *CHRISTMAS_DATE.lock().unwrap() 
+}
+
+pub fn set_christmas_date(nueva: NaiveDateTime) {
+    *CHRISTMAS_DATE.lock().unwrap() = nueva;
+}
+
 #[async_trait]
 impl Action for CDChristmasAction {
     const UUID: ActionUuid = "com.ags.info_clock.cd_christmas";
@@ -229,7 +249,6 @@ impl Action for CDChristmasAction {
         _settings: &Self::Settings,
     ) -> OpenActionResult<()> {
         log::info!("cd_christmas started");
-        log::info!("{} will_appear {}", TAG, instance.instance_id);
 
         let (config_tx, mut config_rx) = watch::channel(config_or_default(&_settings.config));
         let instance_id = instance.instance_id.clone();
@@ -324,10 +343,10 @@ impl Action for CDChristmasAction {
         // Persistir los settings actualizados para que el loop los lea
         instance.set_settings(&new_settings).await?;
 
-        log::info!(
-            "Settings actualizados: language='{}'",
-            new_settings.config.language
-        );
+        //log::info!(
+        //    "Settings actualizados: language='{}'",
+        //    new_settings.config.language
+        //);
 
         Ok(())
     }

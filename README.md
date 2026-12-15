@@ -18,6 +18,8 @@ The clocks are inspired by the first version of evilbug [evilbug:ft/neo-infobar]
   ![blue](screenshoots/vintage_blue.png)  ![bown](screenshoots/vintage_brown.png)  ![green](screenshoots/vintage_green.png)  ![white](screenshoots/vintage_white.png)  
 - Coding  
   ![dark](screenshoots/coding_dark.png)  ![solarized](screenshoots/coding_solarized.png)  ![light](screenshoots/coding_light.png)
+- Countdown to Christmas  
+  ![cdchxred](screenshoots/cd_christmas_red.png)  ![cdchxgreen](screenshoots/cd_christmas_green.png)  ![cdchxblue](screenshoots/cd_christmas_blue.png)
 
 ## Installation
 

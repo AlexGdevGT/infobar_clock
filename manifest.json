@@ -67,7 +67,7 @@
       "PropertyInspectorPath": "assets/propertyInspector/coding.html"
     },
     {
-      "Name": "Countdown Christmas",
+      "Name": "Countdown to Christmas",
       "UUID": "com.ags.info_clock.cd_christmas",
       "Icon": "assets/icons/info_clock",
       "States": [{ "Image": "actionDefaultImage" }],

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [1.1.0] - 2026-12-14
+
+### Added
+
+- Countdown to Christmas, animated snow and three themes
+
 ## [1.0.10] - 2026-11-23
 
 ### Added
